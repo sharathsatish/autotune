@@ -1,6 +1,6 @@
 # Autotune Build Plan
 
-*Last updated: 2026-03-31*
+*Last updated: 2026-04-01*
 
 ---
 
@@ -18,13 +18,14 @@ Research artifacts: `research/ecosystem-synthesis-2026-03-31.md` is the authorit
 
 | Artifact | Status |
 |---|---|
-| `SKILL.md` — slash command entry point | ✓ Done |
+| `SKILL.md` — slash command entry point | ✓ Done (needs hardening — see #6) |
 | `autotune.prompt.md` — 5-stage orchestration | ✓ Done |
 | `prompts/asset-intake.prompt.md` — Stage 1 | ✓ Done |
 | `prompts/lever-analysis.prompt.md` — Stage 3 | ✓ Done |
 | `prompts/calibration-generator.prompt.md` — Stage 4 | ✓ Done |
 | `prompts/mutation-engine.prompt.md` — Stage 5 mutations | ✓ Done |
-| `prompts/evaluator.prompt.md` — Stage 5 scoring | ✓ Done |
+| `prompts/evaluator.prompt.md` — Stage 5 scoring | ✓ Done (dogfooded 2026-04-01) |
+| `prompts/ratchet-loop.prompt.md` — autonomous Stage 5 | ✓ Done (dogfooded 2026-04-01) |
 | `research/ecosystem-synthesis-2026-03-31.md` — cross-cutting synthesis | ✓ Done |
 
 ---
@@ -32,70 +33,31 @@ Research artifacts: `research/ecosystem-synthesis-2026-03-31.md` is the authorit
 ## What to Build — Prioritized
 
 ### 1. Autonomous Ratchet Loop for Stage 5
-**Status**: Not started  
-**Priority**: Highest — biggest value unlock  
-**Blocks**: Nothing. Requires synthesis to be complete (✓).
+**Status**: ✓ Done (committed 2026-04-01, dogfooded same day)
 
-**What**: After calibration succeeds, offer two modes at the start of Stage 5:
-- **Interactive** (current): human approves each proposed mutation before it's applied
-- **Autonomous**: agent runs N iterations unattended — propose → commit → evaluate → keep or `git reset` → log → repeat — then pauses for human batch review
-
-**Autonomous mode mechanics**:
-- Each mutation is committed before evaluation (same as autoresearch)
-- Evaluation uses the confirmed binary criteria from Stage 4
-- Keep: score improved vs. previous best → advance
-- Reset: `git reset --hard HEAD~1` → log as discard
-- Produces `results.tsv` (untracked): `commit | score | status | description`
-- Pauses after N iterations (default 10) or 3 consecutive discards (plateau)
-- Hard stop on 3 consecutive crashes
-
-**New file**: `prompts/ratchet-loop.prompt.md`  
-**Updates**: `autotune.prompt.md` (mode selection prompt after Stage 4 completion)
-
-**Implementation constraints** (from reading the files):
-- `ratchet-loop.prompt.md` must explicitly override the "never apply automatically" rule in `mutation-engine.prompt.md` — both are read in the same session; without an override, Claude will follow the more restrictive rule
-- Mode selection insert point: end of Stage 4, after calibration check passes ("Proceed to Stage 5")
-- Ratchet loop must maintain its own plateau counter (integer) — the plateau condition in `mutation-engine.prompt.md` is implicit/prose and not exposed as a variable
-- Ratchet loop must pass "previous best score" as an input to the evaluator — evaluator has no concept of this today
+Validated: mode selection fires, autonomous loop commits/evaluates/terminates correctly, early termination on "all levers addressed" works, `results.tsv` written correctly. **Not yet exercised**: plateau (3 consecutive discards) and crash (3 consecutive errors) termination paths — needs a hard-to-improve asset to test.
 
 ---
 
 ### 2. Evaluator Hardening
-**Status**: Not started  
-**Priority**: High — reduces reward hacking risk  
-**Blocks**: Nothing (can ship independently of #1)
+**Status**: ✓ Done (2a, dogfooded 2026-04-01) / ✗ Not started (2b)
 
-**What**: Two changes to `evaluator.prompt.md`:
+**2a — done**: Binary criteria, ASI per lever, failure diagnosis, previous best score input, rationalization check, Why column, rank-derived weights, explicit step-by-step calculation, lever delta tracking, anchor comparison gate, output section ordering, primary lever rule. Two structural bugs caught and fixed during dogfood (nested code fence, output format inconsistency).
 
-**2a. Binary criteria as primary output** (not holistic 1–5):
-- Each confirmed lever becomes a binary pass/fail criterion
-- Composite score = `sum(binary_weights of passing levers) / total_weight`
-- Emits per-lever verdict: `lever_name: PASS/FAIL — [one-sentence ASI]`
-- The ASI (Actionable Side Info, from textgrad) feeds the mutation engine's next proposal
-
-**Implementation note**: `evaluator.prompt.md` already does binary per-lever scoring in Step 2. Don't restructure it — extend the output format to add ASI per failing lever and failure diagnosis on discard ("failed because [criterion] — try [direction]"). Also add "previous best score" to the Inputs Expected section.
-
-**2b. Meta-evaluation pass**:
-- After scoring, check: "Did each criterion fire differently on the mutation vs. the baseline?"
-- Criteria that fire identically on both → non-discriminating → flag for lever model revision
-- Human sees: "Warning: `tone_register` did not discriminate — consider revising this lever"
-
-**Optional (Phase 2)**: Deterministic script hook — if `autotune-eval.sh` exists next to the asset, run it and use its `score: <float>` stdout output for objective dimensions.
-
-**Updates**: `prompts/evaluator.prompt.md`, `prompts/calibration-generator.prompt.md` (add adversarial negative requirement)
+**2b — pending** (see item #5 below): Meta-evaluation pass — check whether criteria discriminated between mutation and baseline.
 
 ---
 
 ### 3. Session Flywheel
-**Status**: Not started  
-**Priority**: Medium — enables compounding value  
+**Status**: Not started
+**Priority**: Medium — enables compounding value
 **Blocks**: Nothing, but more useful once #1 and #2 are in place
 
 **What**: At the end of every session, autotune writes `.autotune-session.md` adjacent to the asset:
 
 ```yaml
 asset: path/to/asset.md
-last_run: 2026-03-31
+last_run: 2026-04-01
 best_score: 4.3
 score_trajectory: [2.1, 3.4, 4.0, 4.3]
 confirmed_levers:
@@ -116,8 +78,8 @@ On next run: "Resume from previous session (best score 4.3, 3 levers confirmed) 
 ---
 
 ### 4. Plateau Breaker
-**Status**: Not started  
-**Priority**: Medium — polish, relatively small  
+**Status**: Not started
+**Priority**: Medium — polish, relatively small
 **Blocks**: Nothing; most useful once #1 is in place
 
 **What**: After 3 consecutive mutations with <0.2 score delta (all discards), escalate:
@@ -127,16 +89,61 @@ On next run: "Resume from previous session (best score 4.3, 3 levers confirmed) 
 
 ---
 
+### 5. Meta-Evaluation Pass (Evaluator 2b)
+**Status**: Not started
+**Priority**: Medium — reduces evaluator drift over iterations
+**Blocks**: Nothing
+
+**What**: After scoring, check whether each criterion fired *differently* on the mutation vs. the baseline. Criteria that fire identically on both are non-discriminating — they can't detect changes and should be flagged.
+
+- Emits: "Warning: `tone_register` fired the same on mutation and baseline — this lever may not be discriminating. Consider revising the hypothesis."
+- Requires previous lever verdicts as input (already added in #2a)
+- Only meaningful in ratchet mode (where previous verdicts exist)
+
+**Updates**: `prompts/evaluator.prompt.md` (add non-discrimination check after lever scoring)
+
+---
+
+### 6. SKILL.md Hardening
+**Status**: Not started
+**Priority**: Low-medium — correctness and scope clarity
+**Blocks**: Nothing
+
+**What**: Three targeted fixes to `SKILL.md`:
+
+**6a. Scope the "never apply" note to interactive mode**
+Current Notes section says "Never apply mutations without explicit user approval" — contradicts autonomous mode. Change to: "In interactive mode, never apply mutations without explicit user approval. In autonomous mode, mutations are committed without per-cycle approval; human reviews the batch."
+
+**6b. Add anti-triggers**
+Add an explicit section listing conditions where autotune should NOT be invoked:
+- Asset doesn't exist yet (creating from scratch — use a generator instead)
+- Asset is not one of the 8 taxonomy types
+- Asset has no observable outputs to score (e.g., a config file with no runtime behavior)
+- User has no intuition about what "good" looks like yet (autotune can't calibrate without a goal)
+
+**6c. Update usage examples**
+Add autonomous mode to the usage docs: `# Run 10 autonomous iterations` example.
+
+**Updates**: `SKILL.md`
+
+---
+
 ## Build Sequence
 
 ```
-Week 1:
-  [1] Autonomous ratchet loop    — biggest value, synthesis done
-  [2] Evaluator hardening        — binary criteria, meta-eval, ASI
+Done (Week 1):
+  [1] Autonomous ratchet loop    ✓
+  [2a] Evaluator hardening       ✓
 
-Week 2:
+Next (Week 2):
   [3] Session flywheel           — compounding calibration
   [4] Plateau breaker            — polish
+  [5] Meta-evaluation pass       — evaluator 2b
+  [6] SKILL.md hardening         — correctness + scope
+
+Backlog:
+  Worked example in evaluator.prompt.md (see Deferred)
+  Plateau/crash condition testing (see Testing Strategy)
 ```
 
 ---
@@ -145,11 +152,11 @@ Week 2:
 
 | File | Change | Item |
 |---|---|---|
-| `prompts/ratchet-loop.prompt.md` | New — autonomous Stage 5 mode | #1 |
-| `autotune.prompt.md` | Add mode selection after Stage 4; plateau detection; session resume check | #1, #3, #4 |
-| `prompts/evaluator.prompt.md` | Binary criteria primary; meta-eval pass; ASI per lever | #2 |
-| `prompts/calibration-generator.prompt.md` | Require adversarial negative in calibration set | #2 |
-| `prompts/mutation-engine.prompt.md` | Expose plateau counter; accept ASI from evaluator | #1, #4 |
+| `autotune.prompt.md` | Session resume check | #3 |
+| `autotune.prompt.md` | Plateau detection logic | #4 |
+| `prompts/evaluator.prompt.md` | Non-discrimination check (meta-eval pass) | #5 |
+| `prompts/mutation-engine.prompt.md` | Expose plateau counter | #4 |
+| `SKILL.md` | Scope "never apply" note; add anti-triggers; update usage | #6 |
 | `.autotune-session.md` | New spec (written by autotune, not tracked) | #3 |
 
 ---
@@ -157,6 +164,8 @@ Week 2:
 ## Deferred (Phase 2)
 
 - **Worked example in evaluator.prompt.md** — add one complete 7-section evaluation showing all output sections populated with realistic content; helps calibrate model to follow the template correctly. Discovered during dogfood run 2026-04-01.
+- **De-sloppify pass** — add a cleanup pass after mutation that strips known bad patterns (e.g., unnecessary hedging, redundant qualifiers). Separate from the mutation itself; do not add negative instructions to the mutation prompt.
+- **Model routing by stage** — Stage 1–4 benefit from Opus (reasoning-heavy); Stage 5 mutations benefit from Sonnet (execution); Stage 5 evaluation benefits from Opus (judgment). Currently no routing — all runs on whatever model invokes the skill.
 - **Pareto frontier tracking** in Stage 5 — track non-dominated candidates across levers; surfaces quality-vs-conciseness tradeoffs
 - **Deterministic eval script hook** — `autotune-eval.sh` sidecar for objective dimensions
 - **Collection mode** — `@prompts/` folder input; calibration amortizes across a set of related assets
@@ -195,8 +204,11 @@ Capture a known-good run through each stage, define structural assertions on the
 
 | Item | Test |
 |---|---|
-| Ratchet loop | Invoke autonomous mode on `prompts/evaluator.prompt.md` (dogfood). Verify `results.tsv` written, mutations are git-traceable, reset correctly undone. |
-| Evaluator hardening | Run existing calibration examples through updated evaluator. Binary scores should match human scores from design session. |
-| Adversarial negative | Include a superficially-good but criterion-failing output in Stage 4. Verify evaluator fails it. |
+| Ratchet loop — happy path | ✓ Validated 2026-04-01 dogfood run. `results.tsv` written, mutations git-traceable, early termination on "all levers addressed" confirmed. |
+| Ratchet loop — plateau path | Invoke autonomous mode on a deliberately hard-to-improve asset. Verify plateau fires after 3 consecutive discards and loop terminates correctly. |
+| Ratchet loop — crash path | Simulate a git commit failure (e.g., nothing to commit). Verify crash_counter increments, loop continues, hard stop fires at 3 consecutive crashes. |
+| Evaluator hardening | ✓ Validated 2026-04-01 dogfood run. Adversarial negative (Example F) correctly scored low. Rationalization check caught "persistence and dedication" as surface similarity. |
+| Meta-evaluation pass | Run two iterations on same asset. Verify non-discriminating levers (verdicts identical on both) are flagged. |
 | Session flywheel | Close and reopen autotune on same asset. Verify calibration context loads and resume is offered. |
 | Plateau breaker | Provide a deliberately hard-to-improve prompt. Verify escalation fires at 3rd consecutive discard. |
+| SKILL.md anti-triggers | Invoke `/autotune` on a non-taxonomy asset. Verify the skill declines with a specific reason. |

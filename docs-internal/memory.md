@@ -62,6 +62,20 @@ See `docs-internal/plan.md` for full details. Priority order:
 | `autocontext` | Pareto frontier, component sensitivity, credit assignment, multi-agent |
 | `textgrad` | Text gradients = LLM feedback as backward pass; ASI per failing example |
 | `awesome-autoresearch` | Reward hacking documented; pattern works across domains |
+| `everything-claude-code` | Agent/skill design rubrics: tool restriction enforces persona, binary verdict over holistic score, confidence-filtered output, reviewer ≠ author, de-sloppify as separate pass, model routing by tier |
+
+## Additional Design Decisions (from everything-claude-code research)
+
+Source: `research/ecosystem/everything-claude-code-2026-04-01.md`
+
+- **Binary verdict**: mutation decision is always KEEP or DISCARD — never "tentative keep." Score floats are for trajectory; the gate is binary.
+- **Calibration anchors**: each calibration example needs a one-line anchor description ("this is a 3 because X"), not just a numeric score.
+- **Confidence-filtered criteria**: evaluator suppresses criteria that fired the same way on baseline and mutation (non-discriminating).
+- **Failure diagnosis on discard**: when a mutation is discarded, evaluator writes "failed because [criterion] — try [direction]." This feeds the next mutation in autonomous mode.
+- **Evaluator ≠ mutator**: evaluator that judges a mutation must be a fresh context (subagent), not a continuation of the same conversation that generated it. Prevents author bias.
+- **De-sloppify as separate pass**: don't add negative instructions to mutation prompt. Add a cleanup pass after mutation that strips known bad patterns.
+- **Model routing by stage**: Stage 1-4 benefit from Opus (reasoning); Stage 5 mutations benefit from Sonnet (execution); Stage 5 evaluation benefits from Opus (judgment).
+- **Anti-triggers in SKILL.md**: add explicit conditions where autotune should NOT be invoked (creating from scratch, non-taxonomy assets).
 
 ## Installation
 

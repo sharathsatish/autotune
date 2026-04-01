@@ -70,18 +70,16 @@ State your confidence in the score:
 **Score: [N.N] / 5**
 **Confidence: [High / Medium / Low]**
 
-### Score Calculation
-```
-[lever_1]: [score] × [weight] = [product]
-[lever_2]: [score] × [weight] = [product]
-Total: ([sum]) / ([sum_weights]) × 5 = [N.N]
-```
-
 ### Lever Scores
 | Lever | Score | Evidence | Why |
 |---|---|---|---|
 | [lever 1] | ✓ / ✗ | "[exact quote from output]" | [one sentence: how the quote connects to the lever hypothesis] |
 | [lever 2] | ✓ / ✗ | ... | ... |
+
+### Score Calculation
+    [lever_1]: [score] × [weight] = [product]
+    [lever_2]: [score] × [weight] = [product]
+    Total: ([sum]) / ([sum_weights]) × 5 = [N.N]
 
 ### Lever Delta
 *Omit this section on the first iteration (no previous lever verdicts available). Only emit when previous lever verdicts were provided.*
@@ -94,9 +92,9 @@ Total: ([sum]) / ([sum_weights]) × 5 = [N.N]
 - If no verdicts changed: "No lever verdicts changed — mutation had no measurable effect on confirmed levers."
 
 ### Anchor Comparison
-Most similar calibration example: [Example A/B/C/D/E/F from calibration]
-User scored that example: [N]/5
-This output is [better / similar / worse] on [lever name] because [specific reason].
+Anchor: [example ID] ([score]/5)
+On [lever_name]: anchor has [specific value] — this output has [specific value]
+On [lever_name]: anchor has [specific value] — this output has [specific value]
 
 ### Score Rationale
 [2-3 sentences: why this score, what would have to change to score higher]

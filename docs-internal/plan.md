@@ -156,6 +156,7 @@ Week 2:
 
 ## Deferred (Phase 2)
 
+- **Worked example in evaluator.prompt.md** — add one complete 7-section evaluation showing all output sections populated with realistic content; helps calibrate model to follow the template correctly. Discovered during dogfood run 2026-04-01.
 - **Pareto frontier tracking** in Stage 5 — track non-dominated candidates across levers; surfaces quality-vs-conciseness tradeoffs
 - **Deterministic eval script hook** — `autotune-eval.sh` sidecar for objective dimensions
 - **Collection mode** — `@prompts/` folder input; calibration amortizes across a set of related assets

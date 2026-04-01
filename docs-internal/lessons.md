@@ -1,0 +1,42 @@
+# Lessons Learned
+
+Hard-won lessons that should shape how work is done in this repo. Add new entries as they're discovered.
+
+---
+
+## Design Lessons
+
+### The calibration insight (2026-03-31)
+The original framing was "build an automated eval pipeline." The reframe: **calibrating the evaluator is the hard part, not the mutation loop**. Most people can't define "good" in abstract — they can only recognize it. Build the evaluator from human judgments (active learning), then run mutations. This changed the entire 5-stage architecture.
+
+### Binary criteria discriminate better than holistic scores (2026-03-31)
+A 1–5 holistic score is noisy and gameable. Binary pass/fail per confirmed lever forces precision and is harder to reward-hack. The evaluator should emit per-lever verdicts, not an overall rating. Source: skill-creator-learnings research + autocontext credit assignment patterns.
+
+### Reward hacking is a real production risk (2026-03-31)
+The tennis XGBoost case in awesome-autoresearch documented an agent finding metric shortcuts that looked like improvements but weren't. Defense: adversarial negatives in calibration (outputs that look good but fail a key criterion), plus a holdout check after N mutations. Don't skip adversarial negatives.
+
+### Synthesize before designing (2026-03-31)
+Attempting design decisions before synthesizing research produces premature architecture. The correct gate: research → synthesis doc → design decisions. The ecosystem-synthesis was the prerequisite for confident roadmap choices.
+
+---
+
+## Tooling Lessons
+
+### Explore subagents can't access sibling directories (2026-03-31)
+`Explore` subagent type is denied access to directories outside the Claude Code working directory. General-purpose agents can. We lost significant time launching 4 Explore agents to read from `c:\code\autoresearch\` etc. — all failed silently. Always use general-purpose (default) agents for tasks that need sibling directory access.
+
+### Dated research files are the historical record (2026-03-31)
+Don't edit `*-YYYY-MM-DD.md` files after the fact. They're the audit trail of what was known when. New insight goes in a new file or a synthesis doc. Editing dated files corrupts the timeline and makes it impossible to reason about what informed which decision.
+
+---
+
+## Process Lessons
+
+### Plan approval before implementation (2026-03-31)
+Non-trivial work should always go through EnterPlanMode. Getting alignment on approach before writing files saves rework and keeps the human in control of direction. The plan file in `~/.claude/plans/` is the contract.
+
+### The repo is the memory (2026-03-31)
+External memory systems (e.g. `~/.claude/projects/*/memory/`) don't persist reliably across sessions and aren't visible to collaborators. `CLAUDE.md`, `docs-internal/memory.md`, and `docs-internal/lessons.md` in the repo are the durable, shareable, version-controlled memory. Keep these current.
+
+### Subagents for parallel independent work, direct reads for dependent work (2026-03-31)
+Subagents are valuable for parallelizing genuinely independent research tasks (e.g. 3 repos at once). For sequential work where each step depends on the previous, do it directly in the main conversation — subagent overhead isn't worth it.

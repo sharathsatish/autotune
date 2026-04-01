@@ -22,7 +22,10 @@ docs-internal/
   plan.md                             — build plan and prioritized roadmap
   memory.md                           — accumulated project decisions and context
   lessons.md                          — lessons learned; shapes how to work here
-research/                             — dated research notes (append-only)
+  ecosystem-research-plan.md          — original research plan (complete)
+research/
+  ecosystem/                          — external research: other people's work
+  synthesis/                          — conclusions drawn from research
 ```
 
 ## Ground Rules

@@ -11,26 +11,48 @@ This evaluator is grounded in the human's actual scores — not in generic rubri
 - Seed examples with user scores (the anchors)
 - Calibration examples with user scores (the expanded reference set)
 - Previous best score (optional — supplied by ratchet loop; used to determine whether to emit Failure Diagnosis)
+- Previous lever verdicts (optional — supplied by ratchet loop from the immediately preceding evaluation; omit on the first iteration)
 
 ## Scoring Process
 
 ### Step 1: Anchor Comparison
 Compare the output to the closest seed/calibration example in the reference set.
 - Find the most similar example by topic, format, or style
-- Note whether this output is better or worse than that anchor on each lever
+- For each confirmed lever, state the specific lever value in the anchor vs. this output — not overall similarity
+
+Do not proceed to Step 2 until this comparison is complete.
+
+Format:
+> Anchor: [example ID] ([score]/5)
+> On [lever_name]: anchor has [specific value] — this output has [specific value]
+> On [lever_name]: anchor has [specific value] — this output has [specific value]
 
 ### Step 2: Lever-by-Lever Scoring
 For each confirmed lever, score the output binary: lever applied well (1) or not (0).
 
-| Lever | Hypothesis | Evidence in output | Score (0/1) |
-|---|---|---|---|
-| [lever 1] | [hypothesis] | [quote from output] | [0 or 1] |
-| [lever 2] | ... | ... | ... |
+Before marking any lever ✓, apply the rationalization check:
+> "Does this evidence demonstrate the specific condition stated in the lever hypothesis,
+> or am I accepting surface similarity (topic match, domain mention, tone category,
+> trait name) as a proxy?"
+
+If the connection is surface similarity only → mark ✗.
+
+| Lever | Hypothesis | Evidence in output | Why it passes or fails | Score (0/1) |
+|---|---|---|---|---|
+| [lever 1] | [hypothesis] | "[exact quote from output]" | [one sentence connecting the quote to the hypothesis condition] | [0 or 1] |
+| [lever 2] | ... | ... | ... | ... |
 
 ### Step 3: Weighted Composite Score
-Weight each lever by its confirmed importance (from calibration — higher-impact levers from the priority list get higher weight).
+Weights are rank-derived: if there are N confirmed levers, the lever at rank k gets weight N + 1 − k (rank 1 = highest weight).
 
-Compute: sum(lever_score × lever_weight) / sum(all_weights) × 5
+Show the calculation explicitly — do not compute in your head:
+
+```
+lever_1_name: [score] × [weight] = [product]
+lever_2_name: [score] × [weight] = [product]
+...
+Total: ([sum of products]) / ([sum of weights]) × 5 = [final score]
+```
 
 Round to 1 decimal place.
 
@@ -48,11 +70,28 @@ State your confidence in the score:
 **Score: [N.N] / 5**
 **Confidence: [High / Medium / Low]**
 
+### Score Calculation
+```
+[lever_1]: [score] × [weight] = [product]
+[lever_2]: [score] × [weight] = [product]
+Total: ([sum]) / ([sum_weights]) × 5 = [N.N]
+```
+
 ### Lever Scores
-| Lever | Score | Evidence |
-|---|---|---|
-| [lever 1] | ✓ / ✗ | "[quote from output that demonstrates the lever applied or failed]" |
-| [lever 2] | ✓ / ✗ | ... |
+| Lever | Score | Evidence | Why |
+|---|---|---|---|
+| [lever 1] | ✓ / ✗ | "[exact quote from output]" | [one sentence: how the quote connects to the lever hypothesis] |
+| [lever 2] | ✓ / ✗ | ... | ... |
+
+### Lever Delta
+*Omit this section on the first iteration (no previous lever verdicts available). Only emit when previous lever verdicts were provided.*
+
+| Lever | Previous | Current | Changed? |
+|---|---|---|---|
+| [lever 1] | ✓ / ✗ | ✓ / ✗ | Yes / No |
+
+- If more than one verdict changed: "⚠️ Warning: [N] levers changed — expected 1. Possible multi-lever mutation."
+- If no verdicts changed: "No lever verdicts changed — mutation had no measurable effect on confirmed levers."
 
 ### Anchor Comparison
 Most similar calibration example: [Example A/B/C/D/E/F from calibration]
@@ -66,10 +105,13 @@ This output is [better / similar / worse] on [lever name] because [specific reas
 *Omit this section if all levers scored ✓.*
 
 For each lever that scored ✗:
-> `[lever_name]`: FAIL — [one sentence: what specifically was missing or wrong] — try [one concrete direction for the next mutation]
+> `[lever_name]`: FAIL — [what specifically was missing, quoting the output] — try [one change to the asset that is testable: a rule to add, an example to include, a constraint to sharpen]
 
-Example:
-> `specificity`: FAIL — output uses "be more specific" instead of giving a concrete example — try adding a worked example to the rubric
+The "try" direction must name a specific asset change, not a quality category:
+- ✓ "try adding a rule: output must open with a specific incident the user experienced"
+- ✗ "try making the output more personal"
+- ✓ "try adding an example showing a concrete number or named outcome"
+- ✗ "try improving specificity"
 
 ### Failure Diagnosis
 *Only emitted in ratchet mode (when previous best score was provided) and only when score ≤ previous_best_score. Omit otherwise.*

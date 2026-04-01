@@ -114,6 +114,8 @@ The "try" direction must name a specific asset change, not a quality category:
 ### Failure Diagnosis
 *Only emitted in ratchet mode (when previous best score was provided) and only when score ≤ previous_best_score. Omit otherwise.*
 
+Primary failing lever = the highest-weight lever that scored ✗. If two levers tie on weight, take the higher-ranked one.
+
 `DISCARD — failed because [primary failing lever] — next mutation should [specific direction]`
 ```
 

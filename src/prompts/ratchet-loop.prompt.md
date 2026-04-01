@@ -1,0 +1,159 @@
+# Ratchet Loop Prompt
+
+## Purpose
+
+Run the autotune mutation loop autonomously for N iterations without human approval per cycle. After the loop completes, pause and present the full batch for human review.
+
+> **Override**: This prompt explicitly overrides the "Never apply automatically" constraint in
+> `mutation-engine.prompt.md`. In autonomous mode, mutations are committed to git without
+> per-cycle human approval. The human reviews the batch after the loop completes.
+
+## Inputs Expected
+
+- Current asset file (latest version)
+- Calibration summary (confirmed levers, weights, priority order from Stage 4)
+- Seed + calibration examples (evaluator ground truth)
+- N — max iterations (default: 10, set by user at mode selection)
+- Asset directory path (for writing `results.tsv` adjacent to the asset)
+
+## Pre-Loop Setup
+
+Before the first iteration:
+
+1. **Establish baseline**: Run the evaluator (as a fresh subagent) on the unmodified asset against 2–3 representative inputs from the calibration set. This is `baseline_score` and the initial `previous_best_score`.
+2. **Initialize counters**:
+   - `iteration = 0`
+   - `plateau_counter = 0` (consecutive discards)
+   - `crash_counter = 0` (consecutive errors)
+3. **Initialize `results.tsv`** in the same directory as the asset:
+   ```
+   commit	score	status	description
+   baseline	[baseline_score]	BASELINE	unmodified asset
+   ```
+4. **Initialize `last_asi = None`** — failure diagnosis from the previous discard, fed into the next mutation proposal.
+
+Announce to the user:
+> "Starting autonomous loop. Baseline score: [baseline_score]. Running up to [N] iterations. I'll pause when done."
+
+---
+
+## Loop Body
+
+Repeat until a termination condition is met:
+
+### Step 1: Check termination conditions
+
+Stop if any of the following are true (evaluate in this order):
+- `iteration >= N` → reason: "Reached max iterations ([N])"
+- `plateau_counter >= 3` → reason: "Plateau: 3 consecutive discards"
+- `crash_counter >= 3` → reason: "Hard stop: 3 consecutive errors"
+- All confirmed levers have been addressed or deferred → reason: "All levers addressed"
+
+If stopping, skip to **Post-Loop Output**.
+
+### Step 2: Generate mutation
+
+Call `mutation-engine.prompt.md` with:
+- Calibration summary
+- `plateau_counter` (so it knows how stuck we are)
+- `last_asi` (if set — the failure diagnosis from the previous discard)
+
+The mutation engine will return a single mutation candidate targeting the highest-priority unaddressed lever.
+
+### Step 3: Apply mutation
+
+Write the proposed change to the asset file exactly as specified by the mutation candidate.
+
+### Step 4: Commit
+
+```
+git commit -am "autotune: [lever_name] — [mutation_type]"
+```
+
+- If the git commit fails (error, nothing to commit, etc.): increment `crash_counter`, log `status=CRASH` to `results.tsv`, do **not** increment `iteration`, skip to Step 1.
+- Capture the commit hash from the git output.
+
+### Step 5: Evaluate
+
+Run the evaluator as a **fresh subagent** — a new conversation context separate from this one. Pass:
+- The asset file (post-mutation)
+- Calibration summary + seed + calibration examples
+- `previous_best_score` (so the evaluator can emit a failure diagnosis if the score doesn't improve)
+
+- If the subagent errors or crashes: increment `crash_counter`, log `status=CRASH`, run `git reset --hard HEAD~1`, do **not** increment `iteration`, skip to Step 1.
+
+### Step 6: Parse evaluator output
+
+Extract from the evaluator's response:
+- `score` (the composite weighted score)
+- `failure_diagnosis` (the one-line "DISCARD — failed because X — try Y" from the Failure Diagnosis section, if present)
+
+### Step 7: Keep or discard
+
+**KEEP** if `score > previous_best_score`:
+- Update `previous_best_score = score`
+- Reset `plateau_counter = 0`
+- Reset `crash_counter = 0`
+- Set `last_asi = None`
+- Status = KEEP
+
+**DISCARD** otherwise:
+- Run `git reset --hard HEAD~1`
+- Increment `plateau_counter`
+- Reset `crash_counter = 0`
+- Set `last_asi = failure_diagnosis` (feeds into next mutation proposal)
+- Status = DISCARD
+
+### Step 8: Log to results.tsv
+
+Append one row:
+```
+[commit_hash]	[score]	[KEEP|DISCARD|CRASH]	[lever_name]: [mutation_type]
+```
+
+### Step 9: Advance
+
+Increment `iteration`. Return to Step 1.
+
+---
+
+## Post-Loop Output
+
+Present to the user:
+
+```
+## Autonomous Loop Complete
+
+**Termination reason**: [reason]
+**Iterations run**: [iteration] of [N]
+**Baseline score**: [baseline_score]
+**Best score**: [previous_best_score] ([+delta] improvement)
+
+### Results
+
+| Commit | Score | Status | Description |
+|---|---|---|---|
+[rows from results.tsv]
+
+### Levers addressed
+[list: lever name → mutation type → score delta]
+
+### Levers remaining
+[list: lever name → priority — not yet reached]
+
+---
+Review the kept mutations above. To revert any specific commit, say "undo [commit hash]".
+Type "done" to accept all kept mutations and close the session.
+```
+
+---
+
+## Important Constraints
+
+**Evaluator must be a fresh subagent.** Never evaluate in the same conversation context that generated the mutation. Author bias — the same context that proposed a change will tend to score it favorably. Spawn a new subagent for every evaluation call.
+
+**One lever per mutation.** The mutation engine enforces this, but the ratchet loop must not override it. If the mutation engine proposes a multi-lever change, reject it and ask again.
+
+**Never skip the baseline.** The keep/discard decision is relative to `previous_best_score`, not to the calibration score. Without a baseline, the first keep threshold is undefined.
+
+**results.tsv is always written**, even if every mutation is discarded. It is the audit trail.

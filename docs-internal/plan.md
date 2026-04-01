@@ -52,6 +52,12 @@ Research artifacts: `research/ecosystem-synthesis-2026-03-31.md` is the authorit
 **New file**: `prompts/ratchet-loop.prompt.md`  
 **Updates**: `autotune.prompt.md` (mode selection prompt after Stage 4 completion)
 
+**Implementation constraints** (from reading the files):
+- `ratchet-loop.prompt.md` must explicitly override the "never apply automatically" rule in `mutation-engine.prompt.md` — both are read in the same session; without an override, Claude will follow the more restrictive rule
+- Mode selection insert point: end of Stage 4, after calibration check passes ("Proceed to Stage 5")
+- Ratchet loop must maintain its own plateau counter (integer) — the plateau condition in `mutation-engine.prompt.md` is implicit/prose and not exposed as a variable
+- Ratchet loop must pass "previous best score" as an input to the evaluator — evaluator has no concept of this today
+
 ---
 
 ### 2. Evaluator Hardening
@@ -66,6 +72,8 @@ Research artifacts: `research/ecosystem-synthesis-2026-03-31.md` is the authorit
 - Composite score = `sum(binary_weights of passing levers) / total_weight`
 - Emits per-lever verdict: `lever_name: PASS/FAIL — [one-sentence ASI]`
 - The ASI (Actionable Side Info, from textgrad) feeds the mutation engine's next proposal
+
+**Implementation note**: `evaluator.prompt.md` already does binary per-lever scoring in Step 2. Don't restructure it — extend the output format to add ASI per failing lever and failure diagnosis on discard ("failed because [criterion] — try [direction]"). Also add "previous best score" to the Inputs Expected section.
 
 **2b. Meta-evaluation pass**:
 - After scoring, check: "Did each criterion fire differently on the mutation vs. the baseline?"

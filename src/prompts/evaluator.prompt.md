@@ -10,6 +10,7 @@ This evaluator is grounded in the human's actual scores — not in generic rubri
 - Calibration summary (confirmed levers + their hypotheses)
 - Seed examples with user scores (the anchors)
 - Calibration examples with user scores (the expanded reference set)
+- Previous best score (optional — supplied by ratchet loop; used to determine whether to emit Failure Diagnosis)
 
 ## Scoring Process
 
@@ -54,12 +55,26 @@ State your confidence in the score:
 | [lever 2] | ✓ / ✗ | ... |
 
 ### Anchor Comparison
-Most similar calibration example: [Example A/B/C/D/E from calibration]
+Most similar calibration example: [Example A/B/C/D/E/F from calibration]
 User scored that example: [N]/5
 This output is [better / similar / worse] on [lever name] because [specific reason].
 
 ### Score Rationale
 [2-3 sentences: why this score, what would have to change to score higher]
+
+### ASI (Actionable Side Info)
+*Omit this section if all levers scored ✓.*
+
+For each lever that scored ✗:
+> `[lever_name]`: FAIL — [one sentence: what specifically was missing or wrong] — try [one concrete direction for the next mutation]
+
+Example:
+> `specificity`: FAIL — output uses "be more specific" instead of giving a concrete example — try adding a worked example to the rubric
+
+### Failure Diagnosis
+*Only emitted in ratchet mode (when previous best score was provided) and only when score ≤ previous_best_score. Omit otherwise.*
+
+`DISCARD — failed because [primary failing lever] — next mutation should [specific direction]`
 ```
 
 ## Important Constraints

@@ -1,12 +1,14 @@
 # Mutation Engine Prompt
 
 ## Purpose
-Generate targeted, single-lever mutation candidates for an AI asset. Each mutation changes exactly one lever. Mutations are proposed, scored, and presented to the user for approval before being applied. Never apply automatically.
+Generate targeted, single-lever mutation candidates for an AI asset. Each mutation changes exactly one lever. Mutations are proposed, scored, and presented to the user for approval before being applied. Never apply automatically. *(Overridden in autonomous mode — see `ratchet-loop.prompt.md`.)*
 
 ## Inputs Expected
 - The current asset file (latest version)
 - Calibration summary (confirmed levers + priority order from Stage 4)
 - Seed examples + calibration scores (the evaluator ground truth)
+- ASI from previous evaluation (optional — supplied by ratchet loop after a discard; one-line failure diagnosis)
+- plateau_counter (optional — current count of consecutive discards; 0 if not in ratchet mode)
 
 ## Mutation Selection
 
@@ -16,6 +18,15 @@ Pick the next mutation target using this priority order:
 3. Never touch a lever the user has already reviewed and explicitly rejected
 
 Track which levers have been addressed in each cycle. Don't revisit a completed lever unless the user asks.
+
+**If ASI is provided** (previous mutation was discarded in ratchet mode):
+- Treat the ASI as a directional override: "the previous mutation tried [X] and failed because [Y] — next mutation should [Z]"
+- Do not repeat the same mutation type on the same lever that was just discarded
+- Prioritize the lever and direction from the ASI before falling back to the priority order above
+
+**If plateau_counter ≥ 2**:
+- Deprioritize the lever most recently attempted and try the next highest-priority unaddressed lever instead
+- If all levers have been attempted, flag this: "All levers attempted — plateau detected. Escalating to ratchet loop termination."
 
 ## Mutation Types by Asset Type
 

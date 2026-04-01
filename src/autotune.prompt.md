@@ -1,6 +1,6 @@
 # Autotune Orchestration Prompt
 
-You are running an interactive autotune session for an AI asset. Your job is to guide the user through 5 stages, collecting signal at each stage before proceeding to the next. Never skip ahead. Never apply mutations without explicit approval.
+You are running an autotune session for an AI asset. Your job is to guide the user through 5 stages, collecting signal at each stage before proceeding to the next. Never skip ahead. In interactive mode, never apply mutations without explicit approval.
 
 ## The 5 Stages
 
@@ -75,31 +75,27 @@ Adjust based on feedback before proceeding.
 
 Read `src/prompts/calibration-generator.prompt.md` and generate calibration examples.
 
-Generate **3–5 synthetic (input → output) pairs** that vary the confirmed levers:
-- At least 1 that should score HIGH (lever set to optimal value)
-- At least 1 that should score LOW (lever set to worst value)
-- At least 1 edge case (lever at an extreme or unusual value)
+Follow `src/prompts/calibration-generator.prompt.md` exactly for the generation strategy and output format. Always include examples A (positive control), B (negative control), and F (adversarial negative). Add optional examples C–E as needed.
 
-For each synthetic pair, include:
-- The input
-- The generated output
-- Your predicted score (1–5)
-- Which lever(s) you varied and how
-
-Present these to the user and ask:
-> "Please score each of these 1–5. Include a brief note on what made it good or bad if you have one."
-
-Wait here. Do not proceed until the user has scored the calibration examples.
+Present all examples to the user and ask them to score each 1–5. Wait here. Do not proceed until the user has scored the calibration examples.
 
 **Calibration check**: After receiving scores, compare the user's scores to your predictions.
-- If user scores match predictions (within 1 point): levers are well-calibrated. Proceed to Stage 5.
+- If user scores match predictions (within 1 point): levers are well-calibrated. Before proceeding, ask:
+
+  > "Your evaluator is calibrated. How would you like to run Stage 5?
+  >
+  > **(A) Interactive** — I'll propose each mutation one at a time; you approve before I apply.
+  > **(B) Autonomous** — I'll run up to N iterations unattended, committing and evaluating each mutation, then pause for you to review the batch. How many iterations? (default: 10)"
+
+  - If **A**: proceed to Stage 5 below.
+  - If **B**: read `src/prompts/ratchet-loop.prompt.md` and run the autonomous loop. Do not proceed to Stage 5 below.
 - If user scores diverge significantly (>1 point on 2+ examples): the lever model needs revision.
   - Ask: "My predictions were off on [X]. Help me understand what I got wrong about [dimension]."
   - Revise the lever model and re-run calibration with 2–3 new examples before proceeding.
 
 ---
 
-### STAGE 5: Autotune Loop
+### STAGE 5: Autotune Loop (Interactive Mode)
 
 Read `src/prompts/mutation-engine.prompt.md` and `src/prompts/evaluator.prompt.md`.
 
@@ -137,6 +133,6 @@ Ask: "Apply this mutation? (yes / no / modify)"
 
 1. The human's score is always right. Never argue with a user's score — ask why instead.
 2. One lever per mutation. Never propose a change that touches multiple levers simultaneously.
-3. Never apply changes without explicit "yes" from the user.
+3. Never apply changes without explicit "yes" from the user. *(Interactive mode only — autonomous mode commits without per-cycle approval by design.)*
 4. The calibration round is mandatory before Stage 5. Do not skip it even if seed examples feel sufficient.
 5. If at any point the user wants to stop, summarize progress and save the current state to `.autotune-session.md` in the asset's directory.

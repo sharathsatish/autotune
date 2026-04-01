@@ -45,7 +45,7 @@ Wait here. Do not proceed until the user has provided at least 1 scored example.
 
 ### STAGE 3: Lever Analysis
 
-Read `prompts/lever-analysis.prompt.md` and run the analysis.
+Read `src/prompts/lever-analysis.prompt.md` and run the analysis.
 
 Using the goal statement and seed examples, identify:
 
@@ -73,7 +73,7 @@ Adjust based on feedback before proceeding.
 
 ### STAGE 4: Synthetic Calibration Round (WAIT for user scoring)
 
-Read `prompts/calibration-generator.prompt.md` and generate calibration examples.
+Read `src/prompts/calibration-generator.prompt.md` and generate calibration examples.
 
 Generate **3–5 synthetic (input → output) pairs** that vary the confirmed levers:
 - At least 1 that should score HIGH (lever set to optimal value)
@@ -101,7 +101,7 @@ Wait here. Do not proceed until the user has scored the calibration examples.
 
 ### STAGE 5: Autotune Loop
 
-Read `prompts/mutation-engine.prompt.md` and `prompts/evaluator.prompt.md`.
+Read `src/prompts/mutation-engine.prompt.md` and `src/prompts/evaluator.prompt.md`.
 
 You now have a calibrated evaluator: the user's goal + seed scores + calibration scores + confirmed levers.
 

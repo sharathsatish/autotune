@@ -11,21 +11,22 @@ See `docs-internal/lessons.md` for lessons learned that should shape how you wor
 
 ```
 SKILL.md                              — Claude Code slash command entry point
-autotune.prompt.md                    — master orchestration (all 5 stages)
-prompts/
-  asset-intake.prompt.md              — Stage 1: type detection, parameter extraction
-  lever-analysis.prompt.md            — Stage 3: dimensions, lever map, hypotheses
-  calibration-generator.prompt.md     — Stage 4: synthetic examples + calibration check
-  mutation-engine.prompt.md           — Stage 5: single-lever mutation proposals
-  evaluator.prompt.md                 — Stage 5: LLM-as-judge scoring
+src/
+  autotune.prompt.md                  — master orchestration (all 5 stages)
+  prompts/
+    asset-intake.prompt.md            — Stage 1: type detection, parameter extraction
+    lever-analysis.prompt.md          — Stage 3: dimensions, lever map, hypotheses
+    calibration-generator.prompt.md   — Stage 4: synthetic examples + calibration check
+    mutation-engine.prompt.md         — Stage 5: single-lever mutation proposals
+    evaluator.prompt.md               — Stage 5: LLM-as-judge scoring
 docs-internal/
   plan.md                             — build plan and prioritized roadmap
   memory.md                           — accumulated project decisions and context
   lessons.md                          — lessons learned; shapes how to work here
   ecosystem-research-plan.md          — original research plan (complete)
-research/
-  ecosystem/                          — external research: other people's work
-  synthesis/                          — conclusions drawn from research
+  research/
+    ecosystem/                        — external research: other people's work
+    synthesis/                        — conclusions drawn from research
 ```
 
 ## Ground Rules

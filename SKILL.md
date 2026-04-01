@@ -28,7 +28,7 @@ Autotunes an AI asset using human-calibrated evaluation. Works across all 8 asse
 ## Steps
 
 1. Read the referenced asset file(s)
-2. Read and follow `autotune.prompt.md` in this skill directory
+2. Read and follow `src/autotune.prompt.md` in this skill directory
 3. Proceed through each stage interactively, waiting for user input at Stages 2 and 4
 
 ## Notes

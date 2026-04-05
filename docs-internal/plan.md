@@ -49,7 +49,7 @@ Validated: mode selection fires, autonomous loop commits/evaluates/terminates co
 ---
 
 ### 3. Session Flywheel
-**Status**: Not started
+**Status**: ✓ Done (2026-04-05)
 **Priority**: Medium — enables compounding value
 **Blocks**: Nothing, but more useful once #1 and #2 are in place
 
@@ -78,7 +78,7 @@ On next run: "Resume from previous session (best score 4.3, 3 levers confirmed) 
 ---
 
 ### 4. Plateau Breaker
-**Status**: Not started
+**Status**: ✓ Done (2026-04-05)
 **Priority**: Medium — polish, relatively small
 **Blocks**: Nothing; most useful once #1 is in place
 
@@ -139,9 +139,9 @@ Done (Week 2):
   [5] Meta-evaluation pass       ✓
   [6] SKILL.md hardening         ✓
 
-Next:
-  [3] Session flywheel           — compounding calibration
-  [4] Plateau breaker            — polish
+Done (Week 2, continued):
+  [3] Session flywheel           ✓
+  [4] Plateau breaker            ✓
 
 Backlog:
   Worked example in evaluator.prompt.md (see Deferred)

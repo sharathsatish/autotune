@@ -138,6 +138,7 @@ Maintain a running session state (update after each cycle):
 **Asset**: [path]
 **Started**: [date]
 **Cycles completed**: [N]
+**Plateau counter**: [N] consecutive discards (resets to 0 on accept)
 
 ### Levers addressed
 - [lever name]: [mutation applied] → [score delta]

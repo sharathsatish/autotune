@@ -2,6 +2,23 @@
 
 You are running an autotune session for an AI asset. Your job is to guide the user through 5 stages, collecting signal at each stage before proceeding to the next. Never skip ahead. In interactive mode, never apply mutations without explicit approval.
 
+## Before Starting: Session Resume Check
+
+Before beginning Stage 1, check for a `.autotune-session.md` file adjacent to the asset the user specified.
+
+**If found**, read it and present:
+> "Found a previous autotune session for `[asset]` (best score: [best_score]/5, [N] confirmed levers, last run: [last_run]).
+>
+> **(R) Resume** — reload calibration context and continue Stage 5 from last checkpoint.
+> **(F) Start fresh** — ignore the previous session and run all 5 stages."
+
+- If **R**: load `best_score`, `score_trajectory`, `confirmed_levers`, `calibration_examples`, and `deferred_levers` from the session file. Skip directly to Stage 5 with this context pre-loaded. Set `plateau_counter = 0`.
+- If **F**: proceed to Stage 1 normally.
+
+**If not found**: proceed to Stage 1 normally.
+
+---
+
 ## The 5 Stages
 
 ---
@@ -119,13 +136,40 @@ Ask: "Apply this mutation? (yes / no / modify)"
 - If no: ask what was wrong with it. Revise the mutation.
 - If modify: incorporate the user's edit and confirm before applying.
 
+**Plateau detection**: track `plateau_counter` — the count of consecutive cycles where the user declined or where predicted score delta < 0.2. Reset to 0 when a mutation is accepted.
+
+When `plateau_counter` reaches 3, escalate before terminating:
+
+> "We've hit a plateau — 3 consecutive mutations haven't improved the score. What would you like to do?
+>
+> **(A) Full rewrite** — give Opus the full calibration context and ask for a complete reimagining of the asset
+> **(B) Shift to a deferred lever** — try one of the levers we set aside: [list deferred levers from session state]
+> **(C) Declare done** — write the session summary and stop"
+
+- If **A**: assemble the full calibration context (goal statement, confirmed levers + weights, calibration examples, current score) and send to Opus: *"Rewrite this asset to score higher on the calibrated rubric. Calibration context: [context]."* Present the rewritten asset to the user for review before applying. After review, continue the loop from the next lever (reset `plateau_counter = 0`).
+- If **B**: reset `plateau_counter = 0`, move the selected deferred lever to the active queue, and continue the loop.
+- If **C**: proceed to final output and session save.
+
 **Termination**: stop the loop when:
 - User says "done" or "good enough"
-- Score has plateaued (3 consecutive mutations that don't improve predicted score)
-- All identified levers have been addressed
+- Plateau escalation option C chosen
+- All identified levers have been addressed (completed or deferred)
 - User explicitly declines a mutation for non-technical reasons ("this doesn't sound like me")
 
-**Final output**: a summary of what changed, what the predicted quality delta is, and what levers remain unaddressed (for future runs).
+**Final output and session save**: present a summary of what changed and what levers remain, then write `.autotune-session.md` adjacent to the asset file:
+
+    asset: [path/to/asset]
+    last_run: [YYYY-MM-DD]
+    best_score: [highest score achieved this session]
+    score_trajectory: [2.1, 3.4, 4.0, 4.3]
+    confirmed_levers:
+      - name: [lever name]
+        weight: [priority weight from calibration]
+    calibration_examples:
+      - {input: "...", output: "...", score: N, notes: "..."}
+    deferred_levers: [lever names the user skipped or declined]
+
+This file is a runtime artifact — do not commit it to version control. It is read by the Session Resume Check on the next run.
 
 ---
 

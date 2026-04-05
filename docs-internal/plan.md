@@ -90,7 +90,7 @@ On next run: "Resume from previous session (best score 4.3, 3 levers confirmed) 
 ---
 
 ### 5. Meta-Evaluation Pass (Evaluator 2b)
-**Status**: Not started
+**Status**: ✓ Done (2026-04-05)
 **Priority**: Medium — reduces evaluator drift over iterations
 **Blocks**: Nothing
 
@@ -105,7 +105,7 @@ On next run: "Resume from previous session (best score 4.3, 3 levers confirmed) 
 ---
 
 ### 6. SKILL.md Hardening
-**Status**: Not started
+**Status**: ✓ Done (2026-04-05)
 **Priority**: Low-medium — correctness and scope clarity
 **Blocks**: Nothing
 
@@ -135,11 +135,13 @@ Done (Week 1):
   [1] Autonomous ratchet loop    ✓
   [2a] Evaluator hardening       ✓
 
-Next (Week 2):
+Done (Week 2):
+  [5] Meta-evaluation pass       ✓
+  [6] SKILL.md hardening         ✓
+
+Next:
   [3] Session flywheel           — compounding calibration
   [4] Plateau breaker            — polish
-  [5] Meta-evaluation pass       — evaluator 2b
-  [6] SKILL.md hardening         — correctness + scope
 
 Backlog:
   Worked example in evaluator.prompt.md (see Deferred)
@@ -171,6 +173,8 @@ Backlog:
 - **Collection mode** — `@prompts/` folder input; calibration amortizes across a set of related assets
 - **Text gradient mutation direction** — use ASI directly to guide the mutation engine toward specific fixes (restructure `mutation-engine.prompt.md`)
 - **Component sensitivity credit assignment** — which levers historically drove score deltas; needs multi-session data
+- **Mode 2 — Structural tuning** — recognize when an asset is the wrong type and recommend decompose / merge / elevate / extract restructures. Runs before Mode 1 in production but is a separate future phase. After a Mode 2 restructure, Mode 1 must restart from scratch (calibration resets). See `memory.md` for design decisions.
+- **Composition-aware tuning (Mode 3)** — score the assembled output of a multi-asset composition (agent + skills + instructions) and attribute quality delta back to which component changed. Prerequisite: Mode 2 complete and producing decomposed assets regularly.
 
 ---
 

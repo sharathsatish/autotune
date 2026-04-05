@@ -18,6 +18,12 @@ The tennis XGBoost case in awesome-autoresearch documented an agent finding metr
 ### Synthesize before designing (2026-03-31)
 Attempting design decisions before synthesizing research produces premature architecture. The correct gate: research → synthesis doc → design decisions. The ecosystem-synthesis was the prerequisite for confident roadmap choices.
 
+### Prompts are thin by design, not by limitation (2026-04-04)
+A prompt with little to tune is often a good sign — it means substantive logic has been correctly moved into a skill. Before tuning a prompt, ask whether the prompt should exist at all or whether its content belongs in a skill. Mistaking architectural thinness for poor quality leads to over-engineering prompts that should stay thin.
+
+### Instructions and Agents can't be tuned in isolation (2026-04-04)
+Instructions only express quality when injected into a task context. Agents only express quality when composed with their skills and instructions. Tuning either in isolation produces low-signal evaluations. Correct approach: tune instructions *as part of* a skill/agent eval; tune agents *after* their skills are stable.
+
 ---
 
 ## Tooling Lessons

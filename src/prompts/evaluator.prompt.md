@@ -90,6 +90,7 @@ State your confidence in the score:
 
 - If more than one verdict changed: "⚠️ Warning: [N] levers changed — expected 1. Possible multi-lever mutation."
 - If no verdicts changed: "No lever verdicts changed — mutation had no measurable effect on confirmed levers."
+- For each lever where Changed? = No: "⚠️ `[lever_name]` fired the same on mutation and baseline — this lever may not be discriminating. Consider revising the hypothesis."
 
 ### Anchor Comparison
 Anchor: [example ID] ([score]/5)

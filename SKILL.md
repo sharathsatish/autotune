@@ -25,6 +25,11 @@ Autotunes an AI asset using human-calibrated evaluation. Works across all 8 asse
 /autotune @prompts/   (runs on a collection; analyzes shared levers)
 ```
 
+```
+# Run 10 autonomous iterations
+/autotune @prompts/my-prompt.md --autonomous 10
+```
+
 ## Steps
 
 1. Read the referenced asset file(s)
@@ -33,7 +38,14 @@ Autotunes an AI asset using human-calibrated evaluation. Works across all 8 asse
 
 ## Notes
 
-- Never apply mutations without explicit user approval
+- In interactive mode, never apply mutations without explicit user approval. In autonomous mode, mutations are committed without per-cycle approval; human reviews the batch.
 - One lever changed per mutation candidate (keeps failures traceable)
 - The calibration round (Stage 4) must complete before Stage 5 begins
 - If the user's scores in Stage 4 don't match the lever hypotheses, revisit lever analysis before proceeding
+
+## When NOT to use autotune
+
+- **Asset doesn't exist yet** — autotune tunes existing assets; use a generator to create from scratch
+- **Asset is not a tunable type** — Script, Hook, Workflow, and Plugin are deterministic or packaging-layer assets with no content levers; autotune won't help
+- **No observable output to score** — if the asset doesn't produce LLM output (e.g. a config file with no runtime behavior), there's nothing to evaluate
+- **No intuition about "good"** — Stage 2 requires 1–3 scored examples; if you can't score an example yet, you need to run the asset a few times first before tuning

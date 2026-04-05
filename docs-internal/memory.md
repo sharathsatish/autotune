@@ -24,7 +24,38 @@ A human-in-the-loop bootstrapper for tuning AI assets. The core insight: **you n
 - **Calibration is a prerequisite** — Stage 5 locked until Stage 4 passes
 - **Human score is always right** — never argue; ask why instead
 - **Binary criteria over holistic scores** — discriminates better than 1–5 holistic
-- **Works across all 8 asset types** — Prompt, Skill, Agent, Instruction, Script, Workflow, Hook, Orchestrator
+- **Primary targets are 4 asset types** — Prompt, Skill, Agent, Instruction (see Asset Tuning Scope below)
+
+## Asset Tuning Scope (2026-04-04)
+
+Autotune tunes assets where (1) quality varies by content, (2) identifiable levers exist, and (3) an LLM produces the output. This filters the 8 taxonomy types to 4 primary targets:
+
+| Type | Standalone? | Notes |
+|---|---|---|
+| **Skill** | Yes — highest leverage | Multi-step = compounding improvement; best ROI per tuning cycle |
+| **Prompt** | Yes — lower leverage | Good architecture moves content out of prompts into skills; if a prompt is thin, there's less to tune — that's correct, not a problem |
+| **Instruction** | Only with host context | Quality only expresses when injected into a task; tune as part of a skill/agent eval, not in isolation |
+| **Agent** | Only with composition | Output quality is mostly a function of delegated skills/instructions; tune last, after skills are stable |
+
+MCP tool descriptions (tool name, parameter descriptions) are LLM-facing text — treat as Instructions for tuning purposes.
+
+Script, Hook, Workflow, Plugin: deterministic or packaging-layer assets. Not tuneable via autotune.
+
+**Platform scope**: Claude Code and GitHub Copilot only. Google (Vertex AI, Gemini CLI, ADK), Cursor, and OpenAI Codex are deferred — their asset models diverge enough (especially Google's programmatic ADK) that they'd need separate treatment. The 4-type taxonomy maps cleanly to Claude Code and VS Code/Copilot.
+
+**Tuning priority order**: Skills → Prompts → Instructions (in context) → Agents (with full composition)
+
+## Mode 1 vs Mode 2 Tuning (2026-04-04)
+
+**Mode 1 — Parameter tuning** (current): asset type and structure are fixed; content is adjusted within that structure to improve quality scores. This is the current autotune loop.
+
+**Mode 2 — Structural tuning** (future phase): the asset itself may be the wrong shape. Recognizes when an asset should be decomposed (monolithic prompt → skill + instructions + thin prompt), merged (3 overlapping prompts → 1 skill), elevated (prompt with persona → agent), or extracted (instructions buried in a skill → standalone file). Mode 2 is higher-order and delivers more value when assets are structurally wrong before they're content-wrong.
+
+**Production sequence**: Mode 2 → fresh Mode 1 bootstrap → Mode 1 tuning loop. Each structural change resets calibration — the evaluator built for the old asset is miscalibrated for the restructured one (different levers, different failure modes). Mode 1 sessions don't carry over across a Mode 2 restructure.
+
+**Composition attribution (future)**: when an asset is decomposed and the output degrades, which piece caused it? This is unsolved and out of scope until Mode 2 is built.
+
+---
 
 ## Key Design Decisions (from ecosystem research)
 

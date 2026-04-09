@@ -24,6 +24,12 @@ A prompt with little to tune is often a good sign — it means substantive logic
 ### Instructions and Agents can't be tuned in isolation (2026-04-04)
 Instructions only express quality when injected into a task context. Agents only express quality when composed with their skills and instructions. Tuning either in isolation produces low-signal evaluations. Correct approach: tune instructions *as part of* a skill/agent eval; tune agents *after* their skills are stable.
 
+### Crash path can't distinguish pre-existing dirty tree from mutation-induced dirt (2026-04-09)
+Step 3.5 diff scope verification uses `git status --short` to detect files modified beyond the asset. This correctly catches stray edits but can't tell whether the dirty state *predates* the mutation (e.g. user had an open edit in another file) or was *caused* by the mutation engine touching the wrong file. Both cases crash safely — but in the pre-existing case, the mutation candidate was never applied, so the crash_counter increments unfairly and may trigger a false hard stop. Potential fix: `git stash` the working tree before applying the mutation and `git stash pop` on crash, so Step 3.5 only sees the mutation's effect. Deferred to Phase 2.
+
+### Plateau testing requires an already-tight asset, not just a high-scoring one (2026-04-09)
+The planned plateau test was to run autotune on ratchet-loop.prompt.md after it scored 5.00. It triggered plateau correctly, but the 3 iterations were structurally wasted — the outcome (all discard) was predictable from the session file (`termination_reason: All levers addressed`). This gap drove plan item #7 (ceiling-aware resume). Lesson: when designing dogfood tests, distinguish between "asset is hard to improve" (genuine plateau candidate) and "asset has already been tuned to ceiling" (ceiling case, not plateau). Dogfood plateau tests should use assets that are *locally* hard, not globally exhausted.
+
 ---
 
 ## Tooling Lessons

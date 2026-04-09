@@ -43,7 +43,7 @@ Before the first iteration:
    ```
    - `lever`: the targeted lever name (empty for BASELINE)
    - `delta`: score − previous_best (empty for BASELINE; signed number otherwise)
-   - `failure_diagnosis`: for DISCARD rows, the one-line ASI from the evaluator; for CRASH rows, the specific failure reason (`diff_verification_failed:*`, `commit_failed:*`, `multi_lever_candidate_repeated`); empty for KEEP
+   - `failure_diagnosis`: for DISCARD rows, the one-line ASI from the evaluator in the canonical form `failed:[lever_name]:[short_reason_kebab_case]` (≤80 chars, no free prose) so the Post-Loop top-3 rollup clusters cleanly; for CRASH rows, the specific failure reason (`diff_verification_failed:*`, `commit_failed:*`, `multi_lever_candidate_repeated`, `evaluator_subagent_error:*`); empty for KEEP
    - `description`: mutation type / free-form note
 4. **Initialize `last_asi = None`** — failure diagnosis from the previous discard, fed into the next mutation proposal.
 

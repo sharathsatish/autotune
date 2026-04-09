@@ -6,7 +6,20 @@ You are running an autotune session for an AI asset. Your job is to guide the us
 
 Before beginning Stage 1, check for a `.autotune-session.md` file adjacent to the asset the user specified.
 
-**If found**, read it and present:
+**If found**, read it. Then check: is `termination_reason` equal to "All levers addressed"?
+
+**Ceiling case** (`termination_reason == "All levers addressed"`): the prior session exhausted the current lever set. Present:
+> "Previous session for `[asset]` reached ceiling — all [N] confirmed levers were addressed (best score: [best_score]/5, last run: [last_run]). The current lever set has no remaining headroom.
+>
+> **(A) Re-analyze levers** — run Stage 3 again to find new dimensions the prior session didn't cover.
+> **(B) Declare done** — accept the current version and close the session.
+> **(C) Force verification run** — run [N] iterations expecting plateau, to confirm the ceiling holds."
+
+- If **A**: load calibration context from the session file (to avoid repeating Stage 2), then run Stage 3 fresh. Treat prior levers as addressed so the new analysis focuses on gaps.
+- If **B**: summarize the prior session results and exit.
+- If **C**: load session context (same as Resume), enter autonomous ratchet loop with N=3 and `previous_best_score` = session `best_score`. Expect all iterations to DISCARD; plateau termination confirms the ceiling.
+
+**Normal resume case** (any other `termination_reason`): present:
 > "Found a previous autotune session for `[asset]` (best score: [best_score]/5, [N] confirmed levers, last run: [last_run]).
 >
 > **(R) Resume** — reload calibration context and continue Stage 5 from last checkpoint.
@@ -162,6 +175,7 @@ When `plateau_counter` reaches 3, escalate before terminating:
     last_run: [YYYY-MM-DD]
     best_score: [highest score achieved this session]
     score_trajectory: [2.1, 3.4, 4.0, 4.3]
+    termination_reason: [exact reason string from termination — e.g. "All levers addressed", "Plateau: 3 consecutive discards", "Reached max iterations (10)"]
     confirmed_levers:
       - name: [lever name]
         weight: [priority weight from calibration]

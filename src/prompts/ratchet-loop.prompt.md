@@ -36,11 +36,15 @@ Before the first iteration:
    - `iteration = 0`
    - `plateau_counter = 0` (consecutive discards)
    - `crash_counter = 0` (consecutive errors)
-3. **Initialize `results.tsv`** in the same directory as the asset:
+3. **Initialize `results.tsv`** in the same directory as the asset. Schema:
    ```
-   commit	score	status	description
-   baseline	[baseline_score]	BASELINE	unmodified asset
+   commit	score	status	lever	delta	failure_diagnosis	description
+   baseline	[baseline_score]	BASELINE			                          	unmodified asset
    ```
+   - `lever`: the targeted lever name (empty for BASELINE)
+   - `delta`: score − previous_best (empty for BASELINE; signed number otherwise)
+   - `failure_diagnosis`: for DISCARD rows, the one-line ASI from the evaluator; for CRASH rows, the specific failure reason (`diff_verification_failed:*`, `commit_failed:*`, `multi_lever_candidate_repeated`); empty for KEEP
+   - `description`: mutation type / free-form note
 4. **Initialize `last_asi = None`** — failure diagnosis from the previous discard, fed into the next mutation proposal.
 
 Announce to the user:
@@ -140,10 +144,11 @@ Extract from the evaluator's response:
 
 ### Step 8: Log to results.tsv
 
-Append one row:
+Append one row using the 7-column schema:
 ```
-[commit_hash]	[score]	[KEEP|DISCARD|CRASH]	[lever_name]: [mutation_type]
+[commit_hash]	[score]	[KEEP|DISCARD|CRASH|ESCAPE]	[lever]	[signed_delta]	[failure_diagnosis]	[mutation_type]
 ```
+Every row must populate all 7 columns (use empty string for N/A). The `failure_diagnosis` column is the single most important post-hoc diagnostic — always fill it for non-KEEP rows.
 
 ### Step 9: Advance
 
@@ -174,6 +179,12 @@ Present to the user:
 
 ### Levers remaining
 [list: lever name → priority — not yet reached]
+
+### Failure-mode summary
+- KEEPs: [count]
+- DISCARDs: [count] — top recurring failure diagnoses: [list top 3]
+- CRASHes: [count] — breakdown by cause: [diff_verification_failed: N, commit_failed: N, multi_lever_candidate_repeated: N, evaluator_subagent_error: N]
+- ESCAPEs: [count] — resolved: [N], rolled back: [N]
 
 ---
 Review the kept mutations above. To revert any specific commit, say "undo [commit hash]".

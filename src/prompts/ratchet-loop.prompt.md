@@ -60,6 +60,15 @@ Call `mutation-engine.prompt.md` with:
 
 The mutation engine will return a single mutation candidate targeting the highest-priority unaddressed lever.
 
+### Step 2.5: Verify candidate is single-lever
+
+Before applying, inspect the mutation candidate:
+1. Count the distinct levers the candidate text touches (cross-reference against the lever map).
+2. Verify the candidate declares exactly one target lever in its metadata.
+3. Check that the proposed edits are localized — multiple unrelated edit regions targeting different levers is a rejection signal even if the candidate claims one target.
+
+If the candidate touches >1 lever: reject it, do **not** apply, re-request a single-lever candidate from the mutation engine (feeding back `last_asi` unchanged). Do not proceed to Step 3 until a single-lever candidate is returned. If the mutation engine returns a multi-lever candidate twice in a row, increment `crash_counter`, log `status=CRASH description=multi_lever_candidate_repeated`, skip to Step 1.
+
 ### Step 3: Apply mutation
 
 Write the proposed change to the asset file exactly as specified by the mutation candidate.

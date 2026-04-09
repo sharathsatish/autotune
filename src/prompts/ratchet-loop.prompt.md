@@ -64,13 +64,25 @@ The mutation engine will return a single mutation candidate targeting the highes
 
 Write the proposed change to the asset file exactly as specified by the mutation candidate.
 
+### Step 3.5: Verify staged diff
+
+Before committing, run `git diff -- [asset_file]` and verify:
+1. The diff touches **only** the asset file (no unrelated files modified).
+2. The diff content matches the mutation candidate text — no stray edits, no leftover changes from a dirty working tree.
+3. The diff corresponds to exactly **one** lever (cross-check against the mutation candidate's declared lever).
+
+If any check fails: run `git checkout -- [asset_file]` to discard, increment `crash_counter`, log `status=CRASH description=diff_verification_failed:[which_check]`, do **not** increment `iteration`, skip to Step 1.
+
 ### Step 4: Commit
 
 ```
-git commit -am "autotune: [lever_name] — [mutation_type]"
+git add [asset_file]
+git commit -m "autotune: [lever_name] — [mutation_type]"
 ```
 
-- If the git commit fails (error, nothing to commit, etc.): increment `crash_counter`, log `status=CRASH` to `results.tsv`, do **not** increment `iteration`, skip to Step 1.
+Stage the asset file explicitly — never use `git commit -am` or `git add .`, which can capture unrelated changes.
+
+- If the git commit fails (error, nothing to commit, etc.): increment `crash_counter`, log `status=CRASH description=commit_failed:[error]` to `results.tsv`, do **not** increment `iteration`, skip to Step 1.
 - Capture the commit hash from the git output.
 
 ### Step 5: Evaluate

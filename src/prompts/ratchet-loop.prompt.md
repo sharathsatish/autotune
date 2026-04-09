@@ -8,6 +8,17 @@ Run the autotune mutation loop autonomously for N iterations without human appro
 > `mutation-engine.prompt.md`. In autonomous mode, mutations are committed to git without
 > per-cycle human approval. The human reviews the batch after the loop completes.
 
+## Invariant: Never Worse Than Baseline
+
+The working tree is **never worse than baseline** at any point during or after the loop. Every KEEP must strictly improve `previous_best_score`; every non-improving mutation must be hard-reset out of the working tree before the next iteration begins. This invariant must hold across *all* termination paths — max iterations, plateau, crash, and all-levers-addressed.
+
+**Bounded escape hatch** (for escaping local maxima): a single mutation with `score ≥ previous_best_score − 0.1` MAY be kept IF *all* of the following hold:
+1. The mutation targets a **high-priority unaddressed lever** (top 2 by weight in the remaining lever set).
+2. The prior iteration was a KEEP (no chaining regressions — the escape hatch cannot fire twice in a row).
+3. The **next** iteration must strictly improve on the pre-escape `previous_best_score`. If it does not, hard-reset *both* iterations (the escape and the follow-up) and increment `plateau_counter` by 2.
+
+The escape hatch is off by default. When it fires, log `status=ESCAPE` in `results.tsv` and carry a `pre_escape_best` marker until the follow-up iteration resolves it.
+
 ## Inputs Expected
 
 - Current asset file (latest version)

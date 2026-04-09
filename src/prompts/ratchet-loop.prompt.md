@@ -58,6 +58,8 @@ Stop if any of the following are true (evaluate in this order):
 - `iteration >= N` → reason: "Reached max iterations ([N])"
 - `plateau_counter >= 3` → reason: "Plateau: 3 consecutive discards"
 - `crash_counter >= 3` → reason: "Hard stop: 3 consecutive errors"
+- **Wrong direction (repeated diagnosis)**: `last_asi` equals the prior iteration's `last_asi` (same failure diagnosis verbatim twice in a row) → reason: "Wrong direction: repeated failure diagnosis — mutation engine is stuck on the same dead end"
+- **Wrong direction (trajectory)**: the last 3 KEEP score deltas are each smaller than the previous and the most recent delta is < 0.1 → reason: "Wrong direction: diminishing returns trajectory"
 - All confirmed levers have been addressed or deferred → reason: "All levers addressed"
 
 If stopping, skip to **Post-Loop Output**.

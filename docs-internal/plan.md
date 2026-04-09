@@ -163,6 +163,23 @@ Backlog:
 
 ---
 
+### 7. Ceiling-Aware Resume
+**Status**: ✗ Not started
+**Priority**: Medium — prevents wasted compute on already-converged assets
+**Blocks**: Nothing
+
+**What**: On resume, if the prior session's `.autotune-session.md` shows all confirmed levers at verdict PASS/5, skip directly to a ceiling-check prompt instead of entering the loop:
+
+> "Previous session reached ceiling (all N levers at 5/5). The current lever set has no headroom. Options: (A) re-run Stage 3 lever analysis to find new dimensions, (B) declare done, (C) force a verification run (3 iterations expecting plateau)."
+
+Default: (A). Only (C) enters the ratchet loop. Without this check, a naive resume burns ~3 iterations + evaluator subagent calls rediscovering what the session file already states.
+
+**Discovered**: 2026-04-09 during plateau-path verification run on ratchet-loop.prompt.md. The plateau test worked correctly, but the 3 iterations were structurally wasted — their outcome was predictable from session state alone.
+
+**Updates**: `autotune.prompt.md` (resume logic — check session all-levers-at-max before offering resume options)
+
+---
+
 ## Deferred (Phase 2)
 
 - **Worked example in evaluator.prompt.md** — add one complete 7-section evaluation showing all output sections populated with realistic content; helps calibrate model to follow the template correctly. Discovered during dogfood run 2026-04-01.

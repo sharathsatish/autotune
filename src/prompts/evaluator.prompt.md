@@ -69,6 +69,8 @@ State your confidence in the score:
 
 **Score: [N.N] / 5**
 **Confidence: [High / Medium / Low]**
+**Verdict: KEEP — [primary improved lever] (+[delta] above previous best [previous_best_score])**
+*Only emit the Verdict line in ratchet mode when score > previous_best_score. Omit otherwise.*
 
 ### Lever Scores
 | Lever | Score | Evidence | Why |

@@ -39,6 +39,7 @@ Convert the provided [SOURCE_FORMAT] document to [TARGET_FORMAT] while maintaini
 - All formatting emphasis (bold, italic, code) appropriately transformed
 - All links and references maintained and validated
 - All paragraph breaks preserved as blank lines in output — never collapse adjacent paragraphs or clauses into a single line, including in signature blocks and witness sections
+- All non-text assets (images, embedded objects, tables, signature placeholders, stamps, form fields) identified and listed under a `## Non-Text Assets` section at the end of the output, with type and location in the document
 
 **Quality Standards:**
 

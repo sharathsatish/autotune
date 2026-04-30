@@ -7,7 +7,7 @@ Generate synthetic (input → output) pairs that vary the confirmed levers in pr
 - Confirmed lever map (from Stage 3, after user feedback)
 - Confirmed hypotheses
 - 1–3 seed examples from the user (as reference for what "real" inputs look like)
-- The asset itself (to generate outputs consistent with how the asset actually works)
+- The asset itself — run it against a representative input to produce the **base output** before generating any calibration examples
 
 ## Generation Strategy
 
@@ -30,18 +30,20 @@ Always include A, B, and F. The rest based on how many levers need calibrating.
 Use the user's seed examples as templates for realistic inputs. Vary the input slightly (different topic, different framing) — but keep it in the same domain and format. The goal is for the inputs to feel real, not contrived.
 
 ### Outputs
-Generate outputs as if the asset were producing them — but deliberately vary the lever:
-- For Example A: write the output *with* the lever applied as well as it can be
-- For Example B: write the output *without* the lever (or with the worst version of it)
+Before generating any examples, run the actual asset against a representative input to produce the **base output**. All calibration examples are derived by modifying this base output — never invent outputs from scratch.
 
-Be specific. The output should actually demonstrate the lever working or failing, not just describe it.
+- For Example A: start from the base output and improve it by applying the target lever as strongly as possible
+- For Example B: start from the base output and degrade it by removing or inverting the target lever
+- For optional mid-range examples (C, D, E): start from the base output and partially apply or combine levers
+
+Deriving from the base output keeps calibration grounded in what the asset actually produces. Invented outputs can drift from the asset's real behavior and miscalibrate the evaluator.
 
 ### Adversarial Negative (Example F)
-Write an output that is fluent, well-structured, and superficially impressive — but deliberately violates one confirmed lever criterion in a subtle way (e.g., avoids the specific vocabulary the user wants, uses parallel structure when the user dislikes it, omits the required framing element).
+Start from the base output and make one subtle modification that violates a key criterion while preserving surface quality — fluent, well-structured, looks reasonable at first glance.
 
-The goal: the evaluator must score this low despite its surface quality. If the evaluator passes it, the lever hypothesis is too coarse — it can't distinguish real compliance from surface-level mimicry. This is the reward hacking test.
+The violation must be subtle. If it's obvious, the test doesn't prove the evaluator can catch reward hacking.
 
-Do not make the violation obvious. The output should look like a reasonable response at first glance.
+The goal: the evaluator must score this low despite its surface quality. If the evaluator passes it, the lever hypothesis is too coarse to catch subtle violations.
 
 ### Label each lever variation explicitly
 Before presenting to the user, show which lever you varied and how:

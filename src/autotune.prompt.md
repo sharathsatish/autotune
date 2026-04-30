@@ -137,7 +137,7 @@ Run the mutation loop:
 1. Pick the highest-impact lever with the largest score gap to address
 2. Generate 1 mutation candidate: change only that lever in the asset
 2a. Run the de-sloppify pass: read `src/prompts/de-sloppify.prompt.md` and apply any cleanup to the candidate text before scoring or presenting. If patterns were stripped, note them in the "What changed" diff shown to the user.
-3. Score the mutation using `evaluator.prompt.md` against 2–3 representative inputs
+3. Apply the mutation to the asset file, then run the mutated asset against 2–3 representative inputs from the calibration set to produce actual outputs. The orchestrating model is the executor — read the asset and follow its instructions; never simulate. Score those actual outputs using `evaluator.prompt.md`.
 4. Present to the user:
    - **What changed**: the specific diff (old text → new text)
    - **Predicted score delta**: current score → new score

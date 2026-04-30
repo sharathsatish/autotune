@@ -31,7 +31,7 @@ The escape hatch is off by default. When it fires, log `status=ESCAPE` in `resul
 
 Before the first iteration:
 
-1. **Establish baseline**: Run the evaluator (as a fresh subagent) on the unmodified asset against 2–3 representative inputs from the calibration set. This is `baseline_score` and the initial `previous_best_score`.
+1. **Establish baseline**: Run the unmodified asset against 2–3 representative inputs from the calibration set to produce actual outputs. To run the asset: read the asset file and follow its instructions against each input — the orchestrating model is the executor; never simulate or predict what the output would be. Then run the evaluator (as a fresh subagent on `claude-opus-4-7`) on those actual outputs. This is `baseline_score` and the initial `previous_best_score`.
 2. **Initialize counters**:
    - `iteration = 0`
    - `plateau_counter = 0` (consecutive discards)
@@ -123,10 +123,16 @@ Stage the asset file explicitly — never use `git commit -am` or `git add .`, w
 - If the git commit fails (error, nothing to commit, etc.): increment `crash_counter`, log `status=CRASH description=commit_failed:[error]` to `results.tsv`, do **not** increment `iteration`, skip to Step 1.
 - Capture the commit hash from the git output.
 
+### Step 4.5: Run mutated asset to produce output
+
+Read the mutated asset file and execute its instructions against 2–3 representative inputs from the calibration set. The orchestrating model is the executor — follow the asset's instructions directly to produce output. Never simulate or predict the output. Capture the actual output produced.
+
+If the asset cannot be executed directly (e.g. it requires an external tool or runtime not available in this context), log `status=CRASH description=evaluator_subagent_error:asset_not_executable`, increment `crash_counter`, run `git reset --hard HEAD~1`, skip to Step 1.
+
 ### Step 5: Evaluate
 
 Run the evaluator as a **fresh subagent** using `claude-opus-4-7` — a new conversation context separate from this one. Opus is required here: evaluation is judgment-heavy and benefits from stronger reasoning than the mutation step. Pass:
-- The asset file (post-mutation)
+- The actual output produced in Step 4.5
 - Calibration summary + seed + calibration examples
 - `previous_best_score` (so the evaluator can emit a failure diagnosis if the score doesn't improve)
 
@@ -214,3 +220,5 @@ Type "done" to accept all kept mutations and close the session.
 **Never skip the baseline.** The keep/discard decision is relative to `previous_best_score`, not to the calibration score. Without a baseline, the first keep threshold is undefined.
 
 **results.tsv is always written**, even if every mutation is discarded. It is the audit trail.
+
+**Never simulate asset output.** Always run the asset for real (Step 4.5) to produce the output that gets scored. Simulated outputs drift from the asset's actual behavior and cause false keep/discard decisions. The orchestrating model is the executor — read the asset file and follow its instructions directly.

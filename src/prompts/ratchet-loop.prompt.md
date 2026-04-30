@@ -125,7 +125,7 @@ Stage the asset file explicitly — never use `git commit -am` or `git add .`, w
 
 ### Step 5: Evaluate
 
-Run the evaluator as a **fresh subagent** — a new conversation context separate from this one. Pass:
+Run the evaluator as a **fresh subagent** using `claude-opus-4-7` — a new conversation context separate from this one. Opus is required here: evaluation is judgment-heavy and benefits from stronger reasoning than the mutation step. Pass:
 - The asset file (post-mutation)
 - Calibration summary + seed + calibration examples
 - `previous_best_score` (so the evaluator can emit a failure diagnosis if the score doesn't improve)
@@ -207,7 +207,7 @@ Type "done" to accept all kept mutations and close the session.
 
 ## Important Constraints
 
-**Evaluator must be a fresh subagent.** Never evaluate in the same conversation context that generated the mutation. Author bias — the same context that proposed a change will tend to score it favorably. Spawn a new subagent for every evaluation call.
+**Evaluator must be a fresh subagent running claude-opus-4-7.** Never evaluate in the same conversation context that generated the mutation. Author bias — the same context that proposed a change will tend to score it favorably. Spawn a new subagent for every evaluation call. Opus is required for evaluation; do not substitute Sonnet or Haiku.
 
 **One lever per mutation.** The mutation engine enforces this, but the ratchet loop must not override it. If the mutation engine proposes a multi-lever change, reject it and ask again.
 

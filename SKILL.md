@@ -43,6 +43,18 @@ Autotunes an AI asset using human-calibrated evaluation. Works across all 8 asse
 - The calibration round (Stage 4) must complete before Stage 5 begins
 - If the user's scores in Stage 4 don't match the lever hypotheses, revisit lever analysis before proceeding
 
+## Model recommendations
+
+Different stages have different compute profiles:
+
+| Stage | Best model | Why |
+|---|---|---|
+| 1–4 (Intake → Calibration) | `claude-opus-4-7` | Reasoning-heavy: lever inference, hypothesis generation, calibration check |
+| 5 mutations | `claude-sonnet-4-6` | Execution-heavy: applying a specific change to a known target |
+| 5 evaluation (subagent) | `claude-opus-4-7` | Judgment-heavy: scoring requires calibrated reasoning; always Opus |
+
+**Invoke autotune with Opus** (`/fast` or start conversation on Opus) for best results on Stages 1–4. The ratchet loop always spawns evaluator subagents on `claude-opus-4-7` regardless of how autotune was invoked.
+
 ## When NOT to use autotune
 
 - **Asset doesn't exist yet** — autotune tunes existing assets; use a generator to create from scratch

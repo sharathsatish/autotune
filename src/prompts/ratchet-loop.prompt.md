@@ -90,6 +90,18 @@ If the candidate touches >1 lever: reject it, do **not** apply, re-request a sin
 
 Write the proposed change to the asset file exactly as specified by the mutation candidate.
 
+### Step 3.3: De-sloppify pass
+
+Read `src/prompts/de-sloppify.prompt.md` and run the cleanup pass on the mutated asset file.
+
+If the pass strips any patterns:
+- Write the cleaned text back to the asset file.
+- Note which patterns were stripped (append to the mutation description used in Step 8).
+
+If no patterns matched, continue without writing.
+
+The diff verification in Step 3.5 will see both the mutation change and any cleanup changes together — this is expected and correct.
+
 ### Step 3.5: Verify staged diff
 
 Before committing, run `git diff -- [asset_file]` and verify:

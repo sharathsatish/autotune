@@ -136,6 +136,7 @@ Run the mutation loop:
 **Each cycle:**
 1. Pick the highest-impact lever with the largest score gap to address
 2. Generate 1 mutation candidate: change only that lever in the asset
+2a. Run the de-sloppify pass: read `src/prompts/de-sloppify.prompt.md` and apply any cleanup to the candidate text before scoring or presenting. If patterns were stripped, note them in the "What changed" diff shown to the user.
 3. Score the mutation using `evaluator.prompt.md` against 2–3 representative inputs
 4. Present to the user:
    - **What changed**: the specific diff (old text → new text)

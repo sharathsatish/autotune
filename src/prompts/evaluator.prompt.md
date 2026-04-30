@@ -143,3 +143,70 @@ When comparing mutated version to current version:
 
 If the delta is 0 or negative, note what the mutation achieved vs. what was expected:
 > "The mutation addressed [lever] but the output still scores [N] because [reason — e.g., a different lever is the binding constraint for this input]."
+
+---
+
+## Worked Example
+
+*A complete evaluation following this format. Use as a formatting reference — all sections populated.*
+
+**Context for this example**:
+- Asset: a customer support reply prompt
+- Confirmed levers (from calibration):
+  1. `incident_specificity` (rank 1, weight 3) — "Output scores higher when the reply names the specific incident the user reported (order number, what specifically went wrong)"
+  2. `recovery_action` (rank 2, weight 2) — "Output scores higher when the reply states the exact next step the user should take (a link, phone number, or specific action)"
+  3. `empathy_lead` (rank 3, weight 1) — "Output scores higher when the reply opens with acknowledgment before moving to explanation"
+- Calibration anchors:
+  - Example A (5/5): "Hi Sarah, I can see your order #48291 shipped from our Portland warehouse on the 14th but got stuck at the Memphis hub — that's on us. Here's your prepaid return label: [link]. Once we receive it, I'll issue a full refund within 24 hours."
+  - Example B (2/5): "We're sorry for the inconvenience. Our team is looking into your issue and will get back to you shortly. Thank you for your patience."
+- Output to score: "Hi! I'm sorry you're experiencing trouble with your recent order #48291. I can see there was a delay at our Memphis hub. Our logistics team is working on a resolution and will reach out to you directly within 2–3 business days."
+- Previous best score: 3.8 (ratchet mode)
+- Previous lever verdicts: incident_specificity ✗, recovery_action ✗, empathy_lead ✓
+
+---
+
+## Evaluation: customer support reply — incident_specificity mutation
+
+**Score: 3.3 / 5**
+**Confidence: High**
+
+### Lever Scores
+| Lever | Score | Evidence | Why |
+|---|---|---|---|
+| incident_specificity | ✓ | "your recent order #48291 ... delay at our Memphis hub" | Names both the order ID and the specific failure point — satisfies the lever hypothesis condition directly |
+| recovery_action | ✗ | "Our logistics team is working on a resolution and will reach out to you directly" | States that someone else will act, not what the user should do. Rationalization check: "will reach out" is a timeline promise, not a recovery action — the hypothesis requires a user-facing next step (link, number, or instruction). |
+| empathy_lead | ✓ | "I'm sorry you're experiencing trouble" | Opens before any explanation — satisfies the lever condition |
+
+### Score Calculation
+    incident_specificity: 1 × 3 = 3
+    recovery_action:      0 × 2 = 0
+    empathy_lead:         1 × 1 = 1
+    Total: (4) / (6) × 5 = 3.3
+
+### Lever Delta
+
+| Lever | Previous | Current | Changed? |
+|---|---|---|---|
+| incident_specificity | ✗ | ✓ | Yes |
+| recovery_action | ✗ | ✗ | No |
+| empathy_lead | ✓ | ✓ | No |
+
+⚠️ `recovery_action` fired the same on mutation and baseline — this lever may not be discriminating. Consider revising the hypothesis.
+⚠️ `empathy_lead` fired the same on mutation and baseline — this lever may not be discriminating. Consider revising the hypothesis.
+
+### Anchor Comparison
+Anchor: Example A (5/5)
+On incident_specificity: anchor has "order #48291 shipped from our Portland warehouse on the 14th but got stuck at the Memphis hub" — this output has "order #48291 ... delay at our Memphis hub" (order named, failure point named, timeline omitted)
+On recovery_action: anchor has "Here's your prepaid return label: [link]. Once we receive it, I'll issue a full refund within 24 hours" — this output has "Our logistics team ... will reach out" (no user action, no link)
+On empathy_lead: anchor opens with "I can see your order ... that's on us" — this output opens with "I'm sorry you're experiencing trouble" (both acknowledge before explaining, both ✓)
+
+### Score Rationale
+The mutation correctly addressed `incident_specificity` — naming the order number and hub moved this lever from ✗ to ✓ and improved the estimated score from 1.7 to 3.3. But `recovery_action` is now the binding constraint: the reply gives the user nothing actionable, and no improvement to other levers can overcome the 0 × 2 weight penalty on the largest remaining gap.
+
+### ASI (Actionable Side Info)
+
+`recovery_action`: FAIL — reply says "our team will reach out" with no user action specified — try adding a rule: the reply must include at least one of: a return portal link, a direct callback number, or a concrete step the user can take before the team responds (e.g., "check your email for a tracking update in 1 hour")
+
+### Failure Diagnosis
+
+`DISCARD — failed because recovery_action — next mutation should add a specific user-facing action step (a link, callback number, or concrete instruction) to the reply template`

@@ -60,7 +60,7 @@ Round to 1 decimal place.
 State your confidence in the score:
 - **High**: Output clearly applies or clearly fails each lever — no ambiguity
 - **Medium**: 1-2 levers are borderline (applies partially but not fully)
-- **Low**: The output is unlike anything in the calibration set — extrapolating outside the training distribution
+- **Low**: The output is unlike anything in the calibration set — extrapolating outside the training distribution. Also flag LOW if the output has structural properties inconsistent with calibration anchors: truncated mid-sentence, missing required sections, or format collapse. When flagging: add "⚠️ Output structure diverges from calibration anchors — possible simulation or corruption. Re-run the asset before accepting this score."
 
 ## Output Format
 

@@ -68,21 +68,22 @@ Source: `research/ecosystem-synthesis-2026-03-31.md`
 
 ## What's Built
 
+All planned items (1–7) are complete. See `docs-internal/plan.md` for full history.
+
 | Artifact | Status |
 |---|---|
 | `SKILL.md` + `autotune.prompt.md` | ✓ Done |
-| All 5 sub-prompts in `prompts/` | ✓ Done |
-| `research/ecosystem-synthesis-2026-03-31.md` | ✓ Done |
-| `docs-internal/plan.md` | ✓ Done |
+| `prompts/asset-intake.prompt.md` | ✓ Done |
+| `prompts/lever-analysis.prompt.md` | ✓ Done |
+| `prompts/calibration-generator.prompt.md` | ✓ Done |
+| `prompts/mutation-engine.prompt.md` | ✓ Done |
+| `prompts/evaluator.prompt.md` | ✓ Done (with worked example) |
+| `prompts/ratchet-loop.prompt.md` | ✓ Done (autonomous Stage 5) |
+| `prompts/de-sloppify.prompt.md` | ✓ Done |
 
-## What's Being Built Next
+## What's Next
 
-See `docs-internal/plan.md` for full details. Priority order:
-
-1. **Autonomous ratchet loop** — `prompts/ratchet-loop.prompt.md`, autonomous Stage 5
-2. **Evaluator hardening** — binary criteria primary, meta-eval pass, ASI per lever
-3. **Session flywheel** — `.autotune-session.md` persistence
-4. **Plateau breaker** — escalate after 3 consecutive discards
+Eval system for autotune's own prompts. Plan: do real-asset runs first to produce golden traces, then build the eval harness around those traces. The calibration output from each run becomes the reference for that stage's assertions. See `research/synthesis/prompt-evals-2026-03-31.md` for full design.
 
 ## Research Ecosystem (sibling repos at c:\code\)
 
@@ -107,6 +108,13 @@ Source: `research/ecosystem/everything-claude-code-2026-04-01.md`
 - **De-sloppify as separate pass**: don't add negative instructions to mutation prompt. Add a cleanup pass after mutation that strips known bad patterns.
 - **Model routing by stage**: Stage 1-4 benefit from Opus (reasoning); Stage 5 mutations benefit from Sonnet (execution); Stage 5 evaluation benefits from Opus (judgment).
 - **Anti-triggers in SKILL.md**: add explicit conditions where autotune should NOT be invoked (creating from scratch, non-taxonomy assets).
+
+## Design Decisions (from first real-asset run, 2026-04-30)
+
+- **Orchestrating model as executor**: the model running the ratchet loop can execute prompt assets directly — read the asset file and follow its instructions against the input. No separate process or simulation needed. Simulated outputs cause false keep/discard decisions (50% false positive rate observed).
+- **Calibration examples from base output**: before generating calibration examples (Stage 4), run the actual asset to produce a base output. All variants (positive control, negative control, adversarial negative) are derived by modifying that base output. Invented-from-scratch outputs drift from real asset behavior and miscalibrate the evaluator.
+- **Hard constraints vs. levers are distinct**: hard constraints (score-zeroing violations) must not be targeted as mutations unless they are actually being violated in the current output. Sharpening a constraint the model already satisfies produces zero lever movement. Check actual output first; if the constraint is already met, target the highest-weight failing lever instead.
+- **Eval system sequencing**: do real-asset runs first; use those runs to produce golden traces; build the automated eval harness around those traces. Running autotune on real assets is both validation and eval-data collection simultaneously.
 
 ## Installation
 

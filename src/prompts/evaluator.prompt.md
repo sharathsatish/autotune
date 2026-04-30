@@ -117,7 +117,15 @@ The "try" direction must name a specific asset change, not a quality category:
 
 Primary failing lever = the highest-weight lever that scored ✗. If two levers tie on weight, take the higher-ranked one.
 
-`DISCARD — failed because [primary failing lever] — next mutation should [specific direction]`
+**Classify the discard type before writing the diagnosis:**
+- **quality-fail**: the targeted lever scored ✗ after the mutation — it genuinely did not improve.
+- **wrong-axis**: the targeted lever was already ✓ at baseline — the mutation targeted a satisfied constraint.
+
+For a quality-fail:
+`DISCARD (quality-fail) — failed because [primary failing lever] — next mutation should [specific direction]`
+
+For a wrong-axis:
+`DISCARD (wrong-axis) — [targeted lever] was already PASS at baseline — next mutation should target [highest-weight lever that scored ✗]`
 ```
 
 ## Important Constraints
@@ -209,4 +217,4 @@ The mutation correctly addressed `incident_specificity` — naming the order num
 
 ### Failure Diagnosis
 
-`DISCARD — failed because recovery_action — next mutation should add a specific user-facing action step (a link, callback number, or concrete instruction) to the reply template`
+`DISCARD (quality-fail) — failed because recovery_action — next mutation should add a specific user-facing action step (a link, callback number, or concrete instruction) to the reply template`

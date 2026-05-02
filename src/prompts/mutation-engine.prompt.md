@@ -12,10 +12,18 @@ Generate targeted, single-lever mutation candidates for an AI asset. Each mutati
 
 ## Mutation Selection
 
+**Hard constraint check (run before the priority order below)**:
+Hard constraints are levers the calibration confirmed as binary pass/fail — not graduated quality levers. Before selecting the next mutation target:
+1. For each hard constraint lever, inspect the current best output to determine whether the constraint is satisfied.
+2. If satisfied: exclude it from the mutation queue this cycle. Do not target it.
+3. If unsatisfied: it takes top priority over all soft quality levers, regardless of predicted score delta.
+4. If multiple hard constraints are unsatisfied: all must precede soft levers; their order among each other follows predicted score delta.
+
 Pick the next mutation target using this priority order:
-1. Levers confirmed by calibration with the largest predicted score delta (highest impact first)
-2. Gaps (missing levers that the calibration confirmed matter) before weak levers (present but underspecified)
-3. Never touch a lever the user has already reviewed and explicitly rejected
+1. Unsatisfied hard constraint levers (see above)
+2. Levers confirmed by calibration with the largest predicted score delta (highest impact first)
+3. Gaps (missing levers that the calibration confirmed matter) before weak levers (present but underspecified)
+4. Never touch a lever the user has already reviewed and explicitly rejected
 
 Track which levers have been addressed in each cycle. Don't revisit a completed lever unless the user asks.
 

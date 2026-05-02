@@ -125,9 +125,9 @@ Stage the asset file explicitly — never use `git commit -am` or `git add .`, w
 
 ### Step 4.5: Run mutated asset to produce output
 
-Read the mutated asset file and execute its instructions against 2–3 representative inputs from the calibration set. The orchestrating model is the executor — follow the asset's instructions directly to produce output. Never simulate or predict the output. Capture the actual output produced.
+Spawn a fresh subagent to execute the mutated asset. Pass to the subagent only: (1) the mutated asset file contents, (2) the calibration input. Do not pass calibration context, lever map, prior scores, or any other autotune thread content — the subagent runs in clean isolation. Capture the subagent's output as the actual result.
 
-If the asset cannot be executed directly (e.g. it requires an external tool or runtime not available in this context), log `status=CRASH description=evaluator_subagent_error:asset_not_executable`, increment `crash_counter`, run `git reset --hard HEAD~1`, skip to Step 1.
+If the subagent errors or cannot execute the asset (e.g. requires an external tool or runtime not available): log `status=CRASH description=evaluator_subagent_error:asset_not_executable`, increment `crash_counter`, run `git reset --hard HEAD~1`, skip to Step 1.
 
 ### Step 5: Evaluate
 
@@ -221,4 +221,4 @@ Type "done" to accept all kept mutations and close the session.
 
 **results.tsv is always written**, even if every mutation is discarded. It is the audit trail.
 
-**Never simulate asset output.** Always run the asset for real (Step 4.5) to produce the output that gets scored. Simulated outputs drift from the asset's actual behavior and cause false keep/discard decisions. The orchestrating model is the executor — read the asset file and follow its instructions directly.
+**Never simulate asset output.** Always spawn a fresh subagent (Step 4.5) to execute the asset in clean isolation — pass only the asset file and calibration input, nothing else from the autotune thread. Simulated outputs and context-contaminated outputs both cause false keep/discard decisions.

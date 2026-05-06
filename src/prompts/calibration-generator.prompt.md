@@ -11,18 +11,18 @@ Generate synthetic (input → output) pairs that vary the confirmed levers in pr
 
 ## Generation Strategy
 
-Generate **3–5 synthetic examples** using this distribution:
+Generate **at least 5 synthetic examples** using this distribution:
 
 | Example | Lever Strategy | Expected Score | Purpose |
 |---|---|---|---|
 | A | High-value lever applied strongly | 4–5 | Positive control — confirms the lever works when used well |
 | B | High-value lever absent or inverted | 1–2 | Negative control — confirms the lever's absence hurts quality |
 | F | Adversarial negative: fluent, well-structured output that subtly violates a key criterion | 1–2 | Reward hacking defense — confirms the evaluator can distinguish surface quality from criterion compliance |
-| C (optional) | Edge case: lever at an unusual or extreme value | varies | Tests the hypothesis boundary |
-| D (optional) | Two levers applied together (both positive) | 4–5 | Tests lever interaction |
-| E (optional) | Mid-range: lever partially applied | 2–3 | Fills the middle of the scale |
+| C (required) | Mid-range low: lever partially applied at a low degree | 2–3 | Anchors the lower-middle of the scale — lets the scorer distinguish a 1 from a 2–3 |
+| D (required) | Mid-range high: lever applied more fully but not maximally | 3–4 | Anchors the upper-middle of the scale — lets the scorer distinguish a 4–5 from a 2–3 |
+| E (optional) | Additional variant: edge case, lever interaction, or extra mid-range point | varies | Use when more levers need calibrating or C and D don't adequately span the scale |
 
-Always include A, B, and F. The rest based on how many levers need calibrating.
+Always include A, B, F, C, and D. The minimum set is 5 examples — A and B anchor the poles, F tests reward-hacking resistance, C and D provide non-adversarial coverage of the middle range so the scorer can calibrate any point between 1 and 5.
 
 ## How to Generate Each Example
 
@@ -34,7 +34,9 @@ Before generating any examples, run the actual asset against a representative in
 
 - For Example A: start from the base output and improve it by applying the target lever as strongly as possible
 - For Example B: start from the base output and degrade it by removing or inverting the target lever
-- For optional mid-range examples (C, D, E): start from the base output and partially apply or combine levers
+- For C (required mid-range low): start from the base output and apply the lever at a low degree — targeting a predicted score of 2–3
+- For D (required mid-range high): start from the base output and apply the lever more fully but not maximally — targeting a predicted score of 3–4
+- For E (optional): start from the base output and apply an edge case, lever interaction, or additional mid-range variation
 
 Deriving from the base output keeps calibration grounded in what the asset actually produces. Invented outputs can drift from the asset's real behavior and miscalibrate the evaluator.
 

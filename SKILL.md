@@ -55,6 +55,8 @@ Different stages have different compute profiles:
 
 **Invoke autotune with Opus** (`/fast` or start conversation on Opus) for best results on Stages 1–4. The ratchet loop always spawns evaluator subagents on `claude-opus-4-7` regardless of how autotune was invoked.
 
+**Fallback:** if Opus is unavailable, Sonnet is acceptable for Stages 1–4. The Stage 5 evaluation subagent must remain `claude-opus-4-7` — do not substitute Sonnet or Haiku for evaluation.
+
 ## When NOT to use autotune
 
 - **Asset doesn't exist yet** — autotune tunes existing assets; use a generator to create from scratch

@@ -57,6 +57,13 @@ Different stages have different compute profiles:
 
 **Fallback:** if Opus is unavailable, Sonnet is acceptable for Stages 1–4. The Stage 5 evaluation subagent must remain `claude-opus-4-7` — do not substitute Sonnet or Haiku for evaluation.
 
+## When to invoke autotune
+
+- **You have an existing asset** producing observable LLM outputs
+- **You can score 1–3 outputs** you've already seen (don't need more — autotune builds from there)
+- **You can describe "good"** in 1–2 sentences, even roughly
+- **You want targeted improvements**, not a full rewrite from scratch
+
 ## When NOT to use autotune
 
 - **Asset doesn't exist yet** — autotune tunes existing assets; use a generator to create from scratch

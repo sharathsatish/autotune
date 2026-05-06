@@ -40,6 +40,8 @@ Before generating any examples, run the actual asset against a representative in
 
 Deriving from the base output keeps calibration grounded in what the asset actually produces. Invented outputs can drift from the asset's real behavior and miscalibrate the evaluator.
 
+Keep all outputs the same length — 2 sentences is the recommended target. Do not vary sentence count based on how strongly the lever is applied; length variation gives scorers a structural shortcut to distinguish quality without evaluating the actual criterion. If a short output feels natural for a high-quality example, expand it; if a long output feels natural for a low-quality example, tighten it.
+
 ### Adversarial Negative (Example F)
 Start from the base output and make one subtle modification that violates a key criterion while preserving surface quality — fluent, well-structured, looks reasonable at first glance.
 

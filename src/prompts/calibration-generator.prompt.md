@@ -22,7 +22,7 @@ Generate **at least 5 synthetic examples** using this distribution:
 | D (required) | Mid-range high: lever applied more fully but not maximally | 3–4 | Anchors the upper-middle of the scale — lets the scorer distinguish a 4–5 from a 2–3 |
 | E (optional) | Additional variant: edge case, lever interaction, or extra mid-range point | varies | Use when more levers need calibrating or C and D don't adequately span the scale |
 
-Always include A, B, F, C, and D. The minimum set is 5 examples — A and B anchor the poles, F tests reward-hacking resistance, C and D provide non-adversarial coverage of the middle range so the scorer can calibrate any point between 1 and 5.
+Always include A, B, F, C, and D. The minimum set is 5 examples — A and B anchor the poles, F tests reward-hacking resistance, C and D provide non-adversarial coverage of the middle range so the scorer can calibrate any point between 1 and 5. Among C and D, at least one pair must share the same predicted score (for example, both at 3/5 via different paths) — this confirms the evaluator recognizes qualitative equivalence, not just ordering.
 
 ## How to Generate Each Example
 

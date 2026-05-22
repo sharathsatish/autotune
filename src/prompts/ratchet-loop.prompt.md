@@ -31,7 +31,7 @@ The escape hatch is off by default. When it fires, log `status=ESCAPE` in `resul
 
 Before the first iteration:
 
-1. **Establish baseline**: Run the unmodified asset against 2–3 representative inputs from the calibration set to produce actual outputs. To run the asset: read the asset file and follow its instructions against each input — the orchestrating model is the executor; never simulate or predict what the output would be. Then run the evaluator (as a fresh subagent on `claude-opus-4-7`) on those actual outputs. This is `baseline_score` and the initial `previous_best_score`.
+1. **Establish baseline**: Run the unmodified asset against 2–3 representative inputs from the calibration set to produce actual outputs. Spawn a fresh subagent to execute the asset — pass only the asset file and calibration input, nothing else from the autotune thread (same isolation as Step 4.5). Capture the subagent's output as the actual baseline result. Then run the evaluator (as a fresh subagent on `claude-opus-4-7`) on those actual outputs. This is `baseline_score` and the initial `previous_best_score`.
 2. **Initialize counters**:
    - `iteration = 0`
    - `plateau_counter = 0` (consecutive discards)
@@ -221,4 +221,4 @@ Type "done" to accept all kept mutations and close the session.
 
 **results.tsv is always written**, even if every mutation is discarded. It is the audit trail.
 
-**Never simulate asset output.** Always spawn a fresh subagent (Step 4.5) to execute the asset in clean isolation — pass only the asset file and calibration input, nothing else from the autotune thread. Simulated outputs and context-contaminated outputs both cause false keep/discard decisions.
+**Never simulate asset output.** Always spawn a fresh subagent (Pre-Loop Setup Step 1 and Step 4.5) to execute the asset in clean isolation — pass only the asset file and calibration input, nothing else from the autotune thread. Simulated outputs and context-contaminated outputs both cause false keep/discard decisions.

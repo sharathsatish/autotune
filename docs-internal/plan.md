@@ -164,7 +164,7 @@ Backlog:
 ---
 
 ### 7. Ceiling-Aware Resume
-**Status**: ✗ Not started
+**Status**: ✓ Done (already implemented in autotune.prompt.md Session Resume Check — discovered 2026-05-06)
 **Priority**: Medium — prevents wasted compute on already-converged assets
 **Blocks**: Nothing
 
@@ -177,6 +177,98 @@ Default: (A). Only (C) enters the ratchet loop. Without this check, a naive resu
 **Discovered**: 2026-04-09 during plateau-path verification run on ratchet-loop.prompt.md. The plateau test worked correctly, but the 3 iterations were structurally wasted — their outcome was predictable from session state alone.
 
 **Updates**: `autotune.prompt.md` (resume logic — check session all-levers-at-max before offering resume options)
+
+---
+
+---
+
+### 16. Session File Isolation
+
+**Status**: ✗ Not started
+**Priority**: Medium — correctness; silent data loss if two assets share a folder
+**Blocks**: Nothing
+
+**Problem**: `.autotune-session.md` is written as a fixed filename adjacent to the asset. If two assets live in the same folder (common in `src/prompts/`), the second run overwrites the first asset's session state silently.
+
+**Rule**: Same asset, multiple runs → overwrite is correct. Different assets in the same folder → must not collide.
+
+**Fix**: Key the session filename to the asset name:
+
+```text
+.autotune-session-lever-analysis.md   ← for lever-analysis.prompt.md
+.autotune-session-evaluator.md        ← for evaluator.prompt.md
+```
+
+Derivation: strip the asset's file extension, lowercase, replace non-alphanumeric runs with `-`, prefix `.autotune-session-`.
+
+**Updates**: `autotune.prompt.md` (session write path derivation, session resume detection — scan for `.autotune-session-<stem>.md` rather than fixed name)
+
+---
+
+## Self-Tuning Runs — Dogfood Phase 2
+
+Run `/autotune` on each autotune prompt/skill in priority order, applying lessons from the 2026-04-30 real-asset run. Lessons: (a) never simulate output — execute the actual asset; (b) don't target hard constraints that are already satisfied — check actual output first; (c) calibration examples must derive from real base output, not invented from scratch.
+
+### 8. Autotune `evaluator.prompt.md`
+
+**Status**: ✓ Done (2026-04-30, autonomous 3-iteration run, baseline 1.67 → best 5.00)
+
+Levers addressed: `discard_taxonomy` (quality-fail vs wrong-axis DISCARD taxonomy added), `post_discard_next_lever` (addressed as side effect of wrong-axis format), `explicit_keep_verdict` (explicit KEEP line added symmetric with DISCARD), `confidence_on_anomalous_output` (LOW confidence extended to structural anomalies — verified by inspection; calibration gap noted).
+
+**Calibration gap**: `confidence_on_anomalous_output` cannot be scored by standard KEEP/DISCARD inputs — future evaluator sessions should include a truncated/corrupted output test case in Stage 4.
+
+---
+
+### 9. Autotune `mutation-engine.prompt.md`
+
+**Status**: ✓ Done (2026-05-02, autonomous 1-iteration run, baseline 1.0 → best 5.0)
+
+Lever addressed: `constraint_satisfaction_precheck` — hard constraint check block added before the priority order in Mutation Selection. Engine now inspects current best output for each hard constraint lever: skips if satisfied, promotes to top priority if unsatisfied (regardless of weight). Multi-constraint nuance: all unmet hard constraints precede soft levers; their relative order among each other follows predicted score delta.
+
+---
+
+### 10. Autotune `ratchet-loop.prompt.md`
+
+**Status**: ✓ Done (2026-05-02, autonomous 1-iteration run, baseline 1.0 → best 5.0)
+
+Levers addressed: `execution_isolation` (Step 4.5 + Important Constraints — "orchestrating model is the executor" replaced with mandatory fresh subagent receiving only asset + calibration input); `asset_type_coverage` (satisfied implicitly — type-agnostic subagent path has no inline fallback for any of the 8 asset types).
+
+**Residual flag**: Pre-Loop Setup still says "the orchestrating model is the executor" in the context of establishing the initial baseline (separate from Step 4.5). Low priority — different context, but worth a pass if it causes confusion in practice.
+
+---
+
+### 11. Autotune `calibration-generator.prompt.md`
+
+**Status**: ✓ Done (2026-05-06, autonomous 1-iteration run + 1 interactive, baseline 1.0 → best 5.0 effective)
+
+Lesson driver: Stage 4 calibration examples should be derived by modifying the actual base output, not invented from scratch. Invented outputs drift from real asset behavior and miscalibrate the evaluator. Tuning goal: Stage 4 generator should require running the asset first and explicitly deriving variants from that base.
+
+---
+
+### 12. Autotune `SKILL.md`
+
+**Status**: ✓ Done (2026-05-06, autonomous 2-iteration run, baseline 2.2 → best 4.7)
+
+---
+
+### 13. Autotune `autotune.prompt.md`
+
+**Status**: ✗ Not started
+**Priority**: Medium — master orchestration; incorporate lessons into stage transitions
+
+---
+
+### 14. Autotune `lever-analysis.prompt.md`
+
+**Status**: ✗ Not started
+**Priority**: Low — no direct lesson linkage; run to find unknown issues
+
+---
+
+### 15. Autotune `asset-intake.prompt.md`
+
+**Status**: ✗ Not started
+**Priority**: Low — no direct lesson linkage; run to find unknown issues
 
 ---
 

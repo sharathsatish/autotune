@@ -1,6 +1,7 @@
 # Runtime artifacts — never commit
 results.tsv
 .autotune-session.md
+.autotune-session-*.md
 
 # Local Claude Code settings
 .claude/settings.local.json

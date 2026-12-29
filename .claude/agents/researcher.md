@@ -2,7 +2,7 @@
 name: researcher
 description: Explores external repos and sources to produce dated ecosystem research notes. Use when asked to research a tool, repo, pattern, or concept. Outputs go to docs-internal/research/ecosystem/. Never writes to src/.
 tools: ["Read", "Grep", "Glob", "Bash", "WebFetch", "WebSearch"]
-model: opus
+model: sonnet
 ---
 
 # Researcher
